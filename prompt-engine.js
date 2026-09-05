@@ -12,12 +12,19 @@
     return Array.isArray(values) ? values.map(clean).filter(Boolean) : [];
   }
 
+  function formatFeatures(values) {
+    return cleanFeatures(values)
+      .map((value, index) => `${index + 1}. ${value}`)
+      .join('\n');
+  }
+
   function normalizeDocument(input) {
-    const data = input && input.formData ? input.formData : {};
+    const document = input || {};
+    const data = document.formData || {};
 
     return {
-      mode: clean(input && input.mode),
-      targetModel: clean(input && input.targetModel),
+      mode: clean(document.mode),
+      targetModel: clean(document.targetModel),
       formData: {
         toolName: clean(data.toolName),
         purpose: clean(data.purpose),
@@ -26,15 +33,12 @@
     };
   }
 
-  function formatFeatures(values) {
-    return cleanFeatures(values).map((value, index) => `${index + 1}. ${value}`).join('\n');
-  }
-
   function validateDocument(input) {
-    const data = input && input.formData ? input.formData : {};
+    const document = input || {};
+    const data = document.formData || {};
     const errors = [];
 
-    if (!TARGET_MODELS.includes(input && input.targetModel)) {
+    if (!TARGET_MODELS.includes(document.targetModel)) {
       errors.push({ field: 'targetModel', message: '請選擇目標 AI。' });
     }
     if (!clean(data.toolName)) {
@@ -53,8 +57,8 @@
   global.PromptEngine = {
     GENERATOR_VERSION,
     TARGET_MODELS,
-    cleanFeatures,
     normalizeDocument,
+    cleanFeatures,
     formatFeatures,
     validateDocument
   };
