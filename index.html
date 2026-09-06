@@ -1,907 +1,386 @@
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Windows 工具開發企業版通用提示詞產生器 v2.1</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <style>
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #0f172a; }
-        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #475569; }
-    </style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>Windows 工具開發企業版通用提示詞產生器 v3.0</title>
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="prompt-engine.js"></script>
+  <script defer src="storage.js"></script>
+  <script defer src="app.js"></script>
 </head>
-<body class="bg-slate-900 text-slate-100 min-h-screen flex flex-col font-sans">
-
-    <!-- Header -->
-    <header class="bg-slate-800 border-b border-slate-700 px-6 py-4 flex justify-between items-center sticky top-0 z-50 shadow-md">
-        <div class="flex items-center space-x-3">
-            <span class="text-2xl">⚡</span>
-            <div>
-                <h1 class="text-lg font-bold text-white">Windows 工具開發企業版提示詞產生器</h1>
-                <p class="text-xs text-slate-400">Prompt Template 2.0 · 選單增強版 (選單式環境與 GUI 配置)</p>
-            </div>
-        </div>
-        <div class="flex items-center space-x-3">
-            <button onclick="loadPreset('network')" id="btnPresetNetwork" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded transition">載入：網路診斷範例</button>
-            <button onclick="loadPreset('forensics')" id="btnPresetForensics" class="text-xs bg-slate-700 hover:bg-slate-600 text-slate-200 px-3 py-1.5 rounded transition">載入：資安鑑識範例</button>
-            <button onclick="clearForm()" class="text-xs bg-rose-900/50 hover:bg-rose-800 text-rose-200 border border-rose-700 px-3 py-1.5 rounded transition">重設</button>
-        </div>
-    </header>
-
-    <!-- Mode Switch -->
-    <div class="bg-slate-800/60 border-b border-slate-700 px-6 py-3 flex justify-center">
-        <div class="inline-flex bg-slate-900 border border-slate-700 rounded-lg p-1">
-            <button id="btnModeNew" onclick="switchMode('new')" class="text-sm font-medium px-4 py-1.5 rounded-md transition bg-sky-600 text-white">🆕 新專案模式</button>
-            <button id="btnModeDebug" onclick="switchMode('debug')" class="text-sm font-medium px-4 py-1.5 rounded-md transition text-slate-300 hover:text-white">🔧 除錯維護模式</button>
-        </div>
+<body>
+  <a class="skip-link" href="#appForm">跳至輸入表單</a>
+  <header class="page-header">
+    <div class="brand">
+      <p class="eyebrow">WINDOWS TOOL DEVELOPMENT · v3.0</p>
+      <h1>Windows 工具開發企業版提示詞產生器</h1>
+      <p class="muted">設定需求與限制，組合可審查的 AI 提示詞。</p>
     </div>
-
-    <!-- Main Content -->
-    <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 max-w-[1800px] mx-auto w-full">
-        
-        <!-- Left Column: Form Controls (7 cols) -->
-        <div class="lg:col-span-7 space-y-6 overflow-y-auto max-h-[calc(100vh-120px)] pr-2">
-
-            <div id="modeNewProjectForm" class="space-y-6">
-
-            <!-- A. 專案基本資料 -->
-            <section class="bg-slate-800/80 rounded-xl border border-slate-700 p-5 shadow-sm">
-                <h2 class="text-md font-bold text-sky-400 border-b border-slate-700 pb-2 mb-4 flex items-center gap-2">
-                    <span>📌</span> 【A. 專案基本資料】
-                </h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">工具名稱 <span class="text-rose-400">*</span></label>
-                        <input type="text" id="toolName" value="企業級網路與系統綜合診斷工具" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200 focus:outline-none focus:border-sky-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">英文名稱</label>
-                        <input type="text" id="toolEnName" value="WinSysNet-Diagnostics" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200 focus:outline-none focus:border-sky-500">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">工具類型 (選單)</label>
-                        <select id="toolType" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200 focus:outline-none focus:border-sky-500">
-                            <option value="網路診斷">網路診斷</option>
-                            <option value="系統維運">系統維運</option>
-                            <option value="資安鑑識 / 事件分析">資安鑑識 / 事件分析</option>
-                            <option value="Registry / GPO / 啟動項">Registry / GPO / 啟動項</option>
-                            <option value="服務與程序管理">服務與程序管理</option>
-                            <option value="硬體診斷">硬體診斷</option>
-                            <option value="綜合管理工具" selected>綜合管理工具</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">主要使用者 (選單)</label>
-                        <select id="targetUsers" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200 focus:outline-none focus:border-sky-500">
-                            <option value="IT 系統管理員 / 網路工程師" selected>IT 系統管理員 / 網路工程師</option>
-                            <option value="SOC 資安分析師 / 端點鑑識專家">SOC 資安分析師 / 端點鑑識專家</option>
-                            <option value="Helpdesk 第一線技術支援">Helpdesk 第一線技術支援</option>
-                            <option value="DevOps / 自動化維運工程師">DevOps / 自動化維運工程師</option>
-                            <option value="教育訓練講師 / 實驗室學生">教育訓練講師 / 實驗室學生</option>
-                            <option value="一般企業員工 / 跨部門使用者">一般企業員工 / 跨部門使用者</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">使用環境 (選單 - 已擴充選項)</label>
-                        <select id="environment" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200 focus:outline-none focus:border-sky-500">
-                            <option value="Active Directory 企業網域環境 (AD Domain Joined)" selected>Active Directory 企業網域環境 (AD Domain Joined)</option>
-                            <option value="Entra ID (Azure AD) / 混合雲端點環境 (Hybrid Joined)">Entra ID (Azure AD) / 混合雲端點環境 (Hybrid Joined)</option>
-                            <option value="企業零信任 (Zero Trust) 嚴格管控端點">企業零信任 (Zero Trust) 嚴格管控端點</option>
-                            <option value="實體隔離高資安網域 (Air-Gapped Network)">實體隔離高資安網域 (Air-Gapped Network)</option>
-                            <option value="伺服器機房 / 數據中心 (Windows Server Member/DC)">伺服器機房 / 數據中心 (Windows Server Member/DC)</option>
-                            <option value="單機獨立 / 工作群組環境 (Standalone / Workgroup)">單機獨立 / 工作群組環境 (Standalone / Workgroup)</option>
-                            <option value="公有雲虛擬機 (AWS / Azure / GCP Windows VM)">公有雲虛擬機 (AWS / Azure / GCP Windows VM)</option>
-                            <option value="教學實驗室 / 訓練中心 (Lab / Educational)">教學實驗室 / 訓練中心 (Lab / Educational)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">預估部署規模 (選單)</label>
-                        <select id="deployScale" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200 focus:outline-none focus:border-sky-500">
-                            <option value="1 台 (個人 / 檢測專用)">1 台 (個人 / 檢測專用)</option>
-                            <option value="10 台 (小型團隊 / 門市端點)">10 台 (小型團隊 / 門市端點)</option>
-                            <option value="100 台 (中型企業 / 部署至部門)" selected>100 台 (中型企業 / 部署至部門)</option>
-                            <option value="1000 台以上 (大型企業 / 跨區全域部署)">1000 台以上 (大型企業 / 跨區全域部署)</option>
-                        </select>
-                    </div>
-                    <div class="md:col-span-2">
-                        <label class="block text-xs font-medium text-slate-300 mb-1">主要用途</label>
-                        <textarea id="purpose" rows="2" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200 focus:outline-none focus:border-sky-500">解決企業端點連線異常、DNS 解析慢、防火牆阻擋、異常啟動項與服務健康度的診斷與自動修復。</textarea>
-                    </div>
-                </div>
-            </section>
-
-            <!-- B. 開發環境 -->
-            <section class="bg-slate-800/80 rounded-xl border border-slate-700 p-5 shadow-sm">
-                <h2 class="text-md font-bold text-sky-400 border-b border-slate-700 pb-2 mb-4 flex items-center gap-2">
-                    <span>💻</span> 【B. 開發環境規格】
-                </h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">作業系統 (選單)</label>
-                        <select id="osEnv" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200">
-                            <option value="Windows 10 / Windows 11 / Windows Server 通用" selected>Windows 10 / 11 / Server 通用</option>
-                            <option value="Windows 11 專用">Windows 11 專用</option>
-                            <option value="Windows Server 2016/2019/2022 專用">Windows Server 專用</option>
-                            <option value="舊版相容 (Windows 7 / Server 2008 R2 以上)">舊版相容 (Win7 / Server 2008R2+)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">PowerShell 版本 (選單)</label>
-                        <select id="psVersion" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200">
-                            <option value="Windows PowerShell 5.1 (預設相容性優先)" selected>Windows PowerShell 5.1 (預設原生)</option>
-                            <option value="PowerShell 7.x (跨平台/效能優先)">PowerShell 7.x (效能優先)</option>
-                            <option value="兩者皆需完全相容 (PS 5.1 & PS 7.x)">兩者皆需完全相容 (PS 5.1 & 7.x)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">GUI 技術 (選單)</label>
-                        <select id="guiTech" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200">
-                            <option value="WinForms (System.Windows.Forms)" selected>WinForms (原生支援免外包)</option>
-                            <option value="WPF (XAML / PresentationFramework)">WPF (現代視覺風格)</option>
-                            <option value="Console GUI (Spectre.Console / CLI Menu)">Console GUI (命令列選單)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">執行權限 (選單)</label>
-                        <select id="adminPrivilege" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200">
-                            <option value="全部需系統管理員權限 (Run as Administrator)" selected>全部需系統管理員 (Administrator)</option>
-                            <option value="部分功能需管理員權限 (未提升時停用進階按鈕)">部分功能需管理員權限</option>
-                            <option value="一般使用者權限即可執行">一般使用者權限即可</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">允許第三方模組 (選單)</label>
-                        <select id="allowThirdParty" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200">
-                            <option value="否 (嚴格僅使用 Windows 原生 Cmdlet/.NET API)" selected>否 (僅使用 Windows 原生 Cmdlet)</option>
-                            <option value="是 (允許使用 PSReadLine, ImportExcel 等指定模組)">是 (允許指定模組)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">封裝 EXE 需求 (選單)</label>
-                        <select id="ps2exe" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200">
-                            <option value="是，需整合 Invoke-PS2EXE 封裝為單一 EXE" selected>是 (使用 Invoke-PS2EXE)</option>
-                            <option value="否，保持獨立 .ps1 腳本部署">否 (保持獨立 .ps1 腳本)</option>
-                        </select>
-                    </div>
-                </div>
-            </section>
-
-            <!-- C. 核心功能需求 -->
-            <section class="bg-slate-800/80 rounded-xl border border-slate-700 p-5 shadow-sm">
-                <h2 class="text-md font-bold text-sky-400 border-b border-slate-700 pb-2 mb-4 flex items-center gap-2">
-                    <span>⚙️</span> 【C. 核心功能需求】
-                </h2>
-                <div class="space-y-3">
-                    <label class="block text-xs font-medium text-slate-300">功能清單 (逐項填寫)：</label>
-                    <div id="featureList" class="space-y-2">
-                        <!-- 動態生成項 -->
-                    </div>
-                    <button onclick="addFeatureInput()" class="text-xs bg-sky-900/60 hover:bg-sky-800 text-sky-200 border border-sky-700 px-3 py-1.5 rounded flex items-center gap-1 transition">
-                        <span>➕</span> 新增功能項目
-                    </button>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 pt-3 border-t border-slate-700">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">查詢資料目標</label>
-                            <input type="text" id="queryTargets" value="IP, DNS, Process, Service, Registry, Event Log" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">執行動作類型</label>
-                            <input type="text" id="actionTypes" value="查詢、診斷、停用、重設、匯出、修復建議" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">產出結果格式</label>
-                            <input type="text" id="outputResults" value="結構化物件、風險分數、診斷分析報告、建議修復步驟" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200">
-                        </div>
-                    </div>
-                </div>
-            </section>
-
-            <!-- D. GUI 尺寸與版面需求 (選單化) -->
-            <section class="bg-slate-800/80 rounded-xl border border-slate-700 p-5 shadow-sm">
-                <h2 class="text-md font-bold text-sky-400 border-b border-slate-700 pb-2 mb-4 flex items-center gap-2">
-                    <span>🎨</span> 【D. GUI 尺寸與版面規格】(選單式)
-                </h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div class="md:col-span-2">
-                        <label class="block text-xs font-medium text-slate-300 mb-1">GUI 尺寸與版面配置 (選單 - 已擴充選項) <span class="text-rose-400">*</span></label>
-                        <select id="guiLayout" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200 focus:outline-none focus:border-sky-500">
-                            <option value="1450 × 900【全功能控制台】(左側分類選單、中央 DataGridView、右側屬性與按鈕、下方彩色 Log)" selected>
-                                1450 × 900【全功能控制台】(左側分類 / 中央 DataGridView / 右側屬性按鈕 / 下方彩色 Log)
-                            </option>
-                            <option value="1280 × 800【標準三欄式儀表板】(左側 TreeView 樹狀選單、中央數據面板、右側快速修復按鈕、下方狀態列)">
-                                1280 × 800【標準三欄式儀表板】(左側 TreeView / 中央數據 / 右側修復按鈕 / 下方狀態列)
-                            </option>
-                            <option value="1024 × 768【經典 Tab 分頁版面】(頂部 Tab 頁籤切換、中央主要功能區、下方即時 Log 控制台)">
-                                1024 × 768【經典 Tab 分頁】(頂部 Tab 切換 / 中央功能區 / 下方 Log 控制台)
-                            </option>
-                            <option value="800 × 600【精簡引導精靈型 Wizard】(頂部步驟圖示導覽、中央選擇與處理結果、下方下一步與取消鈕)">
-                                800 × 600【精簡引導精靈】(頂部步驟導覽 / 中央處理區 / 下方導覽按鈕)
-                            </option>
-                            <option value="650 × 500【輕量化單頁診斷工具】(左側 ListBox 功能清單、右側數據檢視與修復、下方快速執行按鈕)">
-                                650 × 500【輕量單頁工具】(左 ListBox 清單 / 右數據與修復 / 下執行按鈕)
-                            </option>
-                            <option value="1920 × 1080【寬螢幕雙欄監控站】(左側雙層 DataGridView 比對、右側統計圖表與指標、底部懸浮日誌)">
-                                1920 × 1080【寬螢幕監控站】(雙 DataGridView 比對 / 右側圖表 / 懸浮 Log)
-                            </option>
-                            <option value="自訂縮放版面【SplitContainer 彈性拖曳】(預設 1280 × 720，支援畫面比例動態縮放與視窗最大化)">
-                                自訂縮放版面【SplitContainer 彈性拖曳】(支援畫面比例縮放與最大化)
-                            </option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">功能呈現控制項 (選單)</label>
-                        <select id="guiPresentation" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200">
-                            <option value="DataGridView (表格化呈現，支援排序與顏色標示)" selected>DataGridView (表格化呈現)</option>
-                            <option value="TabControl (分頁模組化呈現)">TabControl (分頁模組化)</option>
-                            <option value="TreeView + Detail Panel (樹狀層級 + 詳細面板)">TreeView (樹狀層級結構)</option>
-                            <option value="ListBox + RichTextBox Log (清單 + 文字日誌)">ListBox (簡易清單)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">資料匯出支援 (選單)</label>
-                        <select id="exportFormats" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200">
-                            <option value="CSV／JSON／HTML／TXT 完整支援" selected>CSV／JSON／HTML／TXT 完整支援</option>
-                            <option value="僅 CSV / JSON 結構化資料">僅 CSV / JSON</option>
-                            <option value="僅 HTML 網頁格式報告">僅 HTML 報告</option>
-                            <option value="不需要匯出功能">不需要匯出功能</option>
-                        </select>
-                    </div>
-                </div>
-            </section>
-
-            <!-- E. 診斷與資安需求 -->
-            <section class="bg-slate-800/80 rounded-xl border border-slate-700 p-5 shadow-sm">
-                <h2 class="text-md font-bold text-sky-400 border-b border-slate-700 pb-2 mb-4 flex items-center gap-2">
-                    <span>🛡️</span> 【E. 診斷與資安需求】
-                </h2>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">健康狀態與風險評分 (選單)</label>
-                        <select id="riskAssessment" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200">
-                            <option value="是 (0-100分，四級: 正常/注意/警告/危險，並加註原因)" selected>是 (0-100分，四級標示加註原因)</option>
-                            <option value="僅狀態標記 (正常/注意/警告/危險)，不計總分">僅狀態標記 (正常/注意/警告/危險)</option>
-                            <option value="否 (僅顯示原始查詢結果)">否 (僅顯示原始查詢結果)</option>
-                        </select>
-                    </div>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">MITRE ATT&CK & 威脅情報 (選單)</label>
-                        <select id="mitreIntelligence" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200">
-                            <option value="需要對應 MITRE ATT&CK 框架與異常行為偵測" selected>需要對應 MITRE ATT&CK 框架</option>
-                            <option value="不需要 MITRE 對應">不需要 MITRE 對應</option>
-                        </select>
-                    </div>
-                </div>
-            </section>
-
-            <!-- F. 特別限制與交付要件 -->
-            <section class="bg-slate-800/80 rounded-xl border border-slate-700 p-5 shadow-sm">
-                <h2 class="text-md font-bold text-sky-400 border-b border-slate-700 pb-2 mb-4 flex items-center gap-2">
-                    <span>📦</span> 【F. 特別限制與開發原則】
-                </h2>
-                <div>
-                    <label class="block text-xs font-medium text-slate-300 mb-1">特別限制與開發補充說明</label>
-                    <textarea id="specialConstraints" rows="3" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200">嚴禁阻塞 UI 線程；所有背景任務需支援 CancellationToken/Runspace 取消；危險變更（如停用服務、刪除登錄檔或重設網路）必須強制二次確認並自動備份設定。</textarea>
-                </div>
-            </section>
-
-            </div>
-            <!-- ============ 除錯/維護專用模式表單 ============ -->
-            <div id="modeDebugForm" class="space-y-6 hidden">
-
-                <!-- G. 問題基本資訊 -->
-                <section class="bg-slate-800/80 rounded-xl border border-slate-700 p-5 shadow-sm">
-                    <h2 class="text-md font-bold text-amber-400 border-b border-slate-700 pb-2 mb-4 flex items-center gap-2">
-                        <span>🩹</span> 【G. 問題基本資訊】
-                    </h2>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">受影響工具 / 模組名稱 <span class="text-rose-400">*</span></label>
-                            <input type="text" id="dbgToolName" value="" placeholder="例如：Show-NetworkDiagnosticsPlatform" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">受影響檔案路徑 / 行數範圍</label>
-                            <input type="text" id="dbgFileScope" value="" placeholder="例如：Tool.ps1 第 800~950 行" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200 focus:outline-none focus:border-amber-500">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">PowerShell 執行環境 (選單)</label>
-                            <select id="dbgPsVersion" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200">
-                                <option value="Windows PowerShell 5.1" selected>Windows PowerShell 5.1</option>
-                                <option value="PowerShell 7.x">PowerShell 7.x</option>
-                                <option value="兩者皆需相容 (PS 5.1 & 7.x)">兩者皆需相容 (PS 5.1 & 7.x)</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">是否為回歸 (Regression) (選單)</label>
-                            <select id="dbgRegression" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200">
-                                <option value="是，先前版本正常，近期變更後開始出現" selected>是，先前版本正常，近期改動後出現</option>
-                                <option value="否，從一開始就有此問題">否，從一開始就有此問題</option>
-                                <option value="不確定">不確定</option>
-                            </select>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- H. 問題描述 -->
-                <section class="bg-slate-800/80 rounded-xl border border-slate-700 p-5 shadow-sm">
-                    <h2 class="text-md font-bold text-amber-400 border-b border-slate-700 pb-2 mb-4 flex items-center gap-2">
-                        <span>🐞</span> 【H. 問題描述】
-                    </h2>
-                    <div class="grid grid-cols-1 gap-4">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">錯誤訊息 / 異常行為 (完整貼上) <span class="text-rose-400">*</span></label>
-                            <textarea id="dbgErrorDesc" rows="3" placeholder="貼上完整錯誤訊息、堆疊追蹤，或描述異常畫面/行為" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200 font-mono"></textarea>
-                        </div>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-xs font-medium text-slate-300 mb-1">預期行為</label>
-                                <textarea id="dbgExpected" rows="2" placeholder="應該要發生什麼事" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200"></textarea>
-                            </div>
-                            <div>
-                                <label class="block text-xs font-medium text-slate-300 mb-1">實際行為</label>
-                                <textarea id="dbgActual" rows="2" placeholder="實際上發生了什麼事" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200"></textarea>
-                            </div>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">已嘗試過的修法 / 排除步驟</label>
-                            <textarea id="dbgAttempted" rows="2" placeholder="已經試過哪些方法，結果如何（避免 AI 重複建議同樣的方案）" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200"></textarea>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- I. 既有程式碼 -->
-                <section class="bg-slate-800/80 rounded-xl border border-slate-700 p-5 shadow-sm">
-                    <h2 class="text-md font-bold text-amber-400 border-b border-slate-700 pb-2 mb-4 flex items-center gap-2">
-                        <span>📄</span> 【I. 既有程式碼片段】
-                    </h2>
-                    <div>
-                        <label class="block text-xs font-medium text-slate-300 mb-1">貼上相關程式碼 (僅需疑似出問題的區塊，避免整份貼上稀釋重點)</label>
-                        <textarea id="dbgCodeSnippet" rows="8" placeholder="貼上 PowerShell / WinForms 相關程式碼片段..." class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200 font-mono"></textarea>
-                    </div>
-                </section>
-
-                <!-- J. 修復限制與驗收 -->
-                <section class="bg-slate-800/80 rounded-xl border border-slate-700 p-5 shadow-sm">
-                    <h2 class="text-md font-bold text-amber-400 border-b border-slate-700 pb-2 mb-4 flex items-center gap-2">
-                        <span>✅</span> 【J. 修復限制與驗收標準】
-                    </h2>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">修復範圍限制 (選單)</label>
-                            <select id="dbgFixScope" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200">
-                                <option value="僅修改必要行數，不得大範圍重構未受影響的程式碼" selected>僅修改必要行數，禁止大範圍重構</option>
-                                <option value="可適度重構相關函式，但不得改變對外呼叫介面">可適度重構，但不得改對外介面</option>
-                                <option value="允許重構整個模組（附完整回歸測試）">允許重構整個模組</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-medium text-slate-300 mb-1">優先程度 (選單)</label>
-                            <select id="dbgSeverity" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-sm text-slate-200">
-                                <option value="緊急 (阻斷性錯誤，影響生產環境)">緊急 (阻斷性錯誤)</option>
-                                <option value="高 (功能異常但有暫時替代方案)" selected>高 (功能異常，有暫時替代方案)</option>
-                                <option value="中 (邊緣案例或非核心功能)">中 (邊緣案例)</option>
-                                <option value="低 (優化建議)">低 (優化建議)</option>
-                            </select>
-                        </div>
-                        <div class="md:col-span-2">
-                            <label class="block text-xs font-medium text-slate-300 mb-1">驗收標準 / 回歸測試要求</label>
-                            <textarea id="dbgAcceptance" rows="2" placeholder="修復後如何確認問題已解決？需涵蓋哪些既有功能不能被破壞？" class="w-full bg-slate-900 border border-slate-700 rounded p-2 text-xs text-slate-200">修復後需說明根因；提供修改前後 diff；並列出至少 3 項需人工重新測試的既有功能點，確保未產生副作用。</textarea>
-                        </div>
-                    </div>
-                </section>
-
-            </div>
-
-        </div>
-
-        <!-- Right Column: Live Markdown Preview (5 cols) -->
-        <div class="lg:col-span-5 flex flex-col bg-slate-800 rounded-xl border border-slate-700 overflow-hidden shadow-lg">
-            <div class="bg-slate-800 border-b border-slate-700 px-4 py-3 flex justify-between items-center">
-                <div class="flex items-center space-x-2">
-                    <span class="w-3 h-3 rounded-full bg-emerald-500"></span>
-                    <span class="text-xs font-bold text-slate-200">即時提示詞預覽 (Markdown)</span>
-                </div>
-                <div class="flex space-x-2">
-                    <button onclick="copyToClipboard()" class="bg-sky-600 hover:bg-sky-500 text-white text-xs px-3 py-1.5 rounded transition flex items-center gap-1 font-medium">
-                        <span>📋</span> 複製完整提示詞
-                    </button>
-                    <button onclick="downloadMarkdown()" class="bg-slate-700 hover:bg-slate-600 text-slate-200 text-xs px-3 py-1.5 rounded transition">
-                        <span>💾</span> 下載 .md
-                    </button>
-                </div>
-            </div>
-            
-            <div class="flex-1 p-4 bg-slate-950 overflow-y-auto">
-                <pre id="promptPreview" class="text-xs font-mono text-slate-300 whitespace-pre-wrap break-words leading-relaxed selection:bg-sky-900 selection:text-sky-100"></pre>
-            </div>
-            
-            <div class="bg-slate-900 border-t border-slate-800 px-4 py-2 text-[11px] text-slate-500 flex justify-between">
-                <span id="charCount">總字數：0 字</span>
-                <span>Ready for ChatGPT / Claude / DeepSeek</span>
-            </div>
-        </div>
-
+    <div class="header-actions" role="group" aria-label="範例與重設">
+      <button type="button" id="btnPresetNetwork">載入：網路診斷範例</button>
+      <button type="button" id="btnPresetForensics">載入：資安鑑識範例</button>
+      <button type="button" id="btnReset" class="button--danger">重設</button>
     </div>
-
-    <!-- JavaScript Logic -->
-    <script>
-        let currentMode = 'new';
-
-        function switchMode(mode) {
-            currentMode = mode;
-            const newForm = document.getElementById('modeNewProjectForm');
-            const debugForm = document.getElementById('modeDebugForm');
-            const btnNew = document.getElementById('btnModeNew');
-            const btnDebug = document.getElementById('btnModeDebug');
-            const btnPresetNetwork = document.getElementById('btnPresetNetwork');
-            const btnPresetForensics = document.getElementById('btnPresetForensics');
-
-            if (mode === 'new') {
-                newForm.classList.remove('hidden');
-                debugForm.classList.add('hidden');
-                btnNew.classList.add('bg-sky-600', 'text-white');
-                btnNew.classList.remove('text-slate-300');
-                btnDebug.classList.remove('bg-amber-600', 'text-white');
-                btnDebug.classList.add('text-slate-300');
-                btnPresetNetwork.classList.remove('hidden');
-                btnPresetForensics.classList.remove('hidden');
-            } else {
-                newForm.classList.add('hidden');
-                debugForm.classList.remove('hidden');
-                btnDebug.classList.add('bg-amber-600', 'text-white');
-                btnDebug.classList.remove('text-slate-300');
-                btnNew.classList.remove('bg-sky-600', 'text-white');
-                btnNew.classList.add('text-slate-300');
-                btnPresetNetwork.classList.add('hidden');
-                btnPresetForensics.classList.add('hidden');
-            }
-            updatePrompt();
-        }
-
-        let defaultFeatures = [
-            "網路介面與 Gateway / DNS 延遲與封包遺失診斷",
-            "異常系統服務與 Auto-start 啟動項檢視",
-            "關鍵 Windows 事件日誌 (Event Log 4625/4624 等) 統計分析",
-            "防火牆規則與對外連線 Socket 風險檢測",
-            "一鍵產出 JSON/HTML 診斷報告與建議修復措施"
-        ];
-
-        function initFeatures() {
-            const container = document.getElementById('featureList');
-            container.innerHTML = '';
-            defaultFeatures.forEach((feat) => {
-                addFeatureRow(feat);
-            });
-        }
-
-        function addFeatureRow(val = '') {
-            const container = document.getElementById('featureList');
-            const div = document.createElement('div');
-            div.className = "flex items-center space-x-2";
-            div.innerHTML = `
-                <input type="text" value="${val}" class="feature-item w-full bg-slate-900 border border-slate-700 rounded p-1.5 text-xs text-slate-200 focus:outline-none focus:border-sky-500" oninput="updatePrompt()">
-                <button onclick="this.parentElement.remove(); updatePrompt();" class="text-rose-400 hover:text-rose-300 px-2 text-xs">✕</button>
-            `;
-            container.appendChild(div);
-        }
-
-        function addFeatureInput() {
-            addFeatureRow('');
-            updatePrompt();
-        }
-
-        function generateMarkdownPrompt() {
-            const toolName = document.getElementById('toolName').value;
-            const toolEnName = document.getElementById('toolEnName').value;
-            const toolType = document.getElementById('toolType').value;
-            const targetUsers = document.getElementById('targetUsers').value;
-            const environment = document.getElementById('environment').value;
-            const deployScale = document.getElementById('deployScale').value;
-            const purpose = document.getElementById('purpose').value;
-
-            const osEnv = document.getElementById('osEnv').value;
-            const psVersion = document.getElementById('psVersion').value;
-            const guiTech = document.getElementById('guiTech').value;
-            const adminPrivilege = document.getElementById('adminPrivilege').value;
-            const allowThirdParty = document.getElementById('allowThirdParty').value;
-            const ps2exe = document.getElementById('ps2exe').value;
-
-            const featureInputs = document.querySelectorAll('.feature-item');
-            let featuresFormatted = '';
-            featureInputs.forEach((input, idx) => {
-                if (input.value.trim() !== '') {
-                    featuresFormatted += `${idx + 1}. \`${input.value.trim()}\`\n`;
-                }
-            });
-
-            const queryTargets = document.getElementById('queryTargets').value;
-            const actionTypes = document.getElementById('actionTypes').value;
-            const outputResults = document.getElementById('outputResults').value;
-
-            const guiLayout = document.getElementById('guiLayout').value;
-            const guiPresentation = document.getElementById('guiPresentation').value;
-            const exportFormats = document.getElementById('exportFormats').value;
-            const riskAssessment = document.getElementById('riskAssessment').value;
-            const mitreIntelligence = document.getElementById('mitreIntelligence').value;
-            const specialConstraints = document.getElementById('specialConstraints').value;
-
-            return `# Prompt Template 2.0
-
-# Windows 工具開發企業版通用提示詞
-
----
-
-## 一、使用方式
-
-請先填寫下列「專案輸入參數」，再將整份提示詞交給 AI。
-
-未提供的欄位，AI 可依工具目的提出合理建議，但不得擅自改變已明確指定的功能、平台、程式語言與輸出格式。
-
----
-
-# 二、專案輸入參數
-
-## 【A. 專案基本資料】
-
-* 工具名稱：
-  \`${toolName}\`
-
-* 工具英文名稱：
-  \`${toolEnName}\`
-
-* 工具類型：
-  \`${toolType}\`
-
-* 主要用途：
-  \`${purpose}\`
-
-* 主要使用者：
-  \`${targetUsers}\`
-
-* 使用環境：
-  \`${environment}\`
-
-* 預估部署規模：
-  \`${deployScale}\`
-
----
-
-## 【B. 開發環境】
-
-* 作業系統：
-  \`${osEnv}\`
-
-* PowerShell 版本：
-  \`${psVersion}\`
-
-* GUI 技術：
-  \`${guiTech}\`
-
-* 執行權限：
-  \`${adminPrivilege}\`
-
-* 是否允許第三方模組：
-  \`${allowThirdParty}\`
-
-* 是否需要封裝 EXE：
-  \`${ps2exe}\`
-
----
-
-## 【C. 核心功能需求】
-
-請列出主要功能：
-
-${featuresFormatted}
-可補充：
-
-* 需要查詢的資料：
-  \`${queryTargets}\`
-
-* 需要執行的動作：
-  \`${actionTypes}\`
-
-* 需要產生的結果：
-  \`${outputResults}\`
-
----
-
-## 【D. GUI 需求】
-
-* 主視窗尺寸與版面配置：
-  \`${guiLayout}\`
-
-* 主要控制項與功能呈現方式：
-  \`${guiPresentation}\`
-
-* 是否需要匯出：
-  \`${exportFormats}\`
-
----
-
-## 【E. 診斷與資安需求】
-
-* 健康狀態與風險評分：
-  \`${riskAssessment}\`
-
-* MITRE ATT&CK 對應：
-  \`${mitreIntelligence}\`
-
----
-
-## 【F. 特別限制】
-
-* 特別限制與開發補充說明：
-  \`${specialConstraints}\`
-
----
-
-# 三、AI 專業角色
-
-你是一位具備二十年以上經驗的：
-
-* Windows 系統架構師
-* PowerShell 進階開發工程師
-* WinForms GUI 應用程式架構師
-* Windows Internals 專家
-* 企業網路架構師
-* SOC 資安分析師
-* 端點鑑識與事件應變專家
-* 企業軟體產品經理
-* 技術教育訓練講師
-
-你的任務不是單純產生程式碼，而是完成一個可維護、可擴充、可測試、具備安全控制與產品化潛力的 Windows 工具。
-
----
-
-# 四、專案任務
-
-請依據以上輸入參數，設計並開發：
-
-\`${toolName}\`
-
-工具主要目的：
-\`${purpose}\`
-
-核心功能：
-${featuresFormatted}
-
-請先分析，再設計，最後才產生程式碼。不得省略架構分析直接輸出程式。不得自行刪除使用者指定功能。
-
----
-
-# 五～二十七、開發階段規範與輸出要求 (遵循 Prompt Template 2.0 完整標準)
-
-1. 第一階段：需求分析與限制釐清
-2. 第二階段：系統分層架構設計 (Presentation/Application/Service/Detection/Data/Platform)
-3. 第三階段：模組拆分與 Function 責任設計
-4. 第四階段：強型別結構化資料模型 (PSCustomObject)
-5. 第五階段：WinForms GUI 版面與執行狀態控制
-6. 第六階段：非同步與 Runspace 執行架構 (避免 UI 凍結)
-7. 第七階段：統一 Log 機制與結構化 Log 輸出
-8. 第八與九階段：診斷與風險評分引擎 (0-100 分)
-9. 第十與十一階段：資安控制、MITRE ATT&CK 對應與 1000+ 台規模企業部署分析
-10. 第十二與十三階段：統一錯誤碼 (ErrorCode) 與危險操作二次確認機制
-11. 第十四與十五階段：完整測試案例設計與 PowerShell 5.1 相容性規範
-12. 第十六至十九階段：EXE 封裝評估與四角專家評論 (工程師/PM/講師/資安專家)
-13. 第二十階段：完整 28 項依序內容輸出與完全可執行程式碼。
-
----
-
-# 二十八、本次專案參數
-
-請依下列內容開始執行：
-
-* 工具名稱：\`${toolName}\`
-* 工具類型：\`${toolType}\`
-* 主要用途：\`${purpose}\`
-* 主要使用者：\`${targetUsers}\`
-* 作業系統：\`${osEnv}\`
-* PowerShell 版本：\`${psVersion}\`
-* GUI 技術：\`${guiTech}\`
-* 部署規模：\`${deployScale}\`
-* 使用環境：\`${environment}\`
-* GUI 版面配置：\`${guiLayout}\`
-* 核心功能：
-${featuresFormatted}
-* 診斷需求：\`${riskAssessment}\`
-* 資安需求：\`${mitreIntelligence}\`
-* 匯出需求：\`${exportFormats}\`
-* 第三方相依性：\`${allowThirdParty}\`
-* 是否需 EXE：\`${ps2exe}\`
-* 特別限制：\`${specialConstraints}\`
-
-請依指定輸出格式，先進行完整分析，再提供架構、模組、GUI、資料模型、風險控制、測試方案與完整程式碼。`;
-        }
-
-        function generateDebugMarkdownPrompt() {
-            const toolName = document.getElementById('dbgToolName').value;
-            const fileScope = document.getElementById('dbgFileScope').value;
-            const psVersion = document.getElementById('dbgPsVersion').value;
-            const regression = document.getElementById('dbgRegression').value;
-
-            const errorDesc = document.getElementById('dbgErrorDesc').value;
-            const expected = document.getElementById('dbgExpected').value;
-            const actual = document.getElementById('dbgActual').value;
-            const attempted = document.getElementById('dbgAttempted').value;
-
-            const codeSnippet = document.getElementById('dbgCodeSnippet').value;
-
-            const fixScope = document.getElementById('dbgFixScope').value;
-            const severity = document.getElementById('dbgSeverity').value;
-            const acceptance = document.getElementById('dbgAcceptance').value;
-
-            return `# Prompt Template - PowerShell / WinForms 除錯與維護專用
-
----
-
-## 一、使用方式
-
-本模板用於「既有工具」的除錯、修復與維護，不用於從零開始的新專案設計。
-AI 不得在未說明理由的情況下，擅自重構未受影響的程式碼區塊。
-
----
-
-# 二、問題輸入參數
-
-## 【G. 問題基本資訊】
-
-* 受影響工具 / 模組名稱：
-  \`${toolName}\`
-
-* 受影響檔案路徑 / 行數範圍：
-  \`${fileScope}\`
-
-* PowerShell 執行環境：
-  \`${psVersion}\`
-
-* 是否為回歸 (Regression)：
-  \`${regression}\`
-
----
-
-## 【H. 問題描述】
-
-* 錯誤訊息 / 異常行為：
-\`\`\`
-${errorDesc}
-\`\`\`
-
-* 預期行為：
-  \`${expected}\`
-
-* 實際行為：
-  \`${actual}\`
-
-* 已嘗試過的修法（AI 不應重複建議以下已排除的方案）：
-  \`${attempted}\`
-
----
-
-## 【I. 既有程式碼片段】
-
-\`\`\`powershell
-${codeSnippet}
-\`\`\`
-
----
-
-## 【J. 修復限制與驗收標準】
-
-* 修復範圍限制：
-  \`${fixScope}\`
-
-* 優先程度：
-  \`${severity}\`
-
-* 驗收標準 / 回歸測試要求：
-  \`${acceptance}\`
-
----
-
-# 三、AI 專業角色
-
-你是一位具備二十年以上經驗的：
-
-* PowerShell 進階除錯專家
-* WinForms GUI 應用程式維護工程師
-* Windows Internals 專家
-
-你的任務不是重寫整個工具，而是精準定位問題根因並提出風險可控的修復方案。
-
----
-
-# 四、輸出要求（依序輸出，不得跳過或合併）
-
-1. **根因分析**：說明問題發生的實際原因（不是症狀），若程式碼片段不足以判斷根因，明確指出還需要哪些資訊，而非臆測。
-2. **修復方案評估**：列出至少一種修復方式，並說明其影響範圍與可能的副作用（是否影響其他呼叫該函式/模組的地方）。
-3. **修復後程式碼**：只提供修改後的必要區塊，以 diff 風格標示新增/刪除的行，不得輸出未變更部分的完整檔案內容。
-4. **PowerShell 版本相容性檢查**：若涉及 PS 5.1 與 7.x 語法差異（如 \`.Contains()\` vs \`.ContainsKey()\`、Null 合併運算子、Ternary 等），需明確標註。
-5. **回歸測試建議**：列出修復後需要人工驗證的既有功能點清單，避免此次修復破壞其他部分。
-6. **不確定性標註**：任何非 100% 確定其存在於目前 PowerShell/.NET 版本的 Cmdlet、方法或屬性，需明確標示「建議人工驗證」。
-
-請先進行根因分析，再提出修復方案，最後才輸出程式碼。`;
-        }
-
-        function updatePrompt() {
-            const md = currentMode === 'debug' ? generateDebugMarkdownPrompt() : generateMarkdownPrompt();
-            document.getElementById('promptPreview').textContent = md;
-            document.getElementById('charCount').textContent = `總字數：${md.length} 字`;
-        }
-
-        function copyToClipboard() {
-            const text = document.getElementById('promptPreview').textContent;
-            navigator.clipboard.writeText(text).then(() => {
-                alert('提示詞已成功複製到剪貼簿！');
-            });
-        }
-
-        function downloadMarkdown() {
-            const text = document.getElementById('promptPreview').textContent;
-            const nameField = currentMode === 'debug' ? 'dbgToolName' : 'toolName';
-            const suffix = currentMode === 'debug' ? 'DebugPrompt' : 'Prompt2.0';
-            const toolName = document.getElementById(nameField).value || 'Prompt';
-            const blob = new Blob([text], { type: 'text/markdown' });
-            const a = document.createElement('a');
-            a.href = URL.createObjectURL(blob);
-            a.download = `${toolName}_${suffix}.md`;
-            a.click();
-        }
-
-        function loadPreset(type) {
-            if (type === 'network') {
-                document.getElementById('toolName').value = "企業級網路診斷與修復助手";
-                document.getElementById('toolEnName').value = "NetFix-Pro";
-                document.getElementById('toolType').value = "網路診斷";
-                document.getElementById('targetUsers').value = "IT 系統管理員 / 網路工程師";
-                document.getElementById('environment').value = "Active Directory 企業網域環境 (AD Domain Joined)";
-                document.getElementById('guiLayout').selectedIndex = 0; // 1450x900 全功能控制台
-                document.getElementById('purpose').value = "快速檢測企業電腦連線、DNS 延遲、Gateway 封包遺失、Proxy 與防火牆狀態並提供一鍵修復。";
-                defaultFeatures = [
-                    "自動測試 Default Gateway, DNS, WAN 網路連線與延遲",
-                    "檢查與重設 Winsock / TCP IP Stack / DNS Cache",
-                    "偵測作用中網路卡與 IP/DHCP 配置狀態",
-                    "一鍵產出 HTML 網路健康檢查報告"
-                ];
-            } else if (type === 'forensics') {
-                document.getElementById('toolName').value = "端點資安鑑識與異常檢查工具";
-                document.getElementById('toolEnName').value = "EndpointForensics-Lite";
-                document.getElementById('toolType').value = "資安鑑識 / 事件分析";
-                document.getElementById('targetUsers').value = "SOC 資安分析師 / 端點鑑識專家";
-                document.getElementById('environment').value = "企業零信任 (Zero Trust) 嚴格管控端點";
-                document.getElementById('guiLayout').selectedIndex = 1; // 1280x800 三欄式儀表板
-                document.getElementById('purpose').value = "協助 SOC 分析師快速採集端點 Persistence（啟動項、服務、排程工作）與網路異常連線。";
-                defaultFeatures = [
-                    "掃描 Windows Startup, Registry Run, Scheduled Task 異常啟動項",
-                    "比對連線進程 (Netstat/Socket) 與 Hash 數位簽章",
-                    "解析 Event Log 中可疑的 4624/4625 登入事件與 PowerShell 執行紀錄",
-                    "對應 MITRE ATT&CK 評估風險分數並匯出 JSON"
-                ];
-            }
-            initFeatures();
-            updatePrompt();
-        }
-
-        function clearForm() {
-            document.getElementById('toolName').value = "";
-            document.getElementById('purpose').value = "";
-            defaultFeatures = [""];
-            initFeatures();
-            updatePrompt();
-        }
-
-        window.onload = () => {
-            initFeatures();
-            updatePrompt();
-
-            document.querySelectorAll('input, select, textarea').forEach(elem => {
-                elem.addEventListener('input', updatePrompt);
-                elem.addEventListener('change', updatePrompt);
-            });
-        };
-    </script>
+  </header>
+
+  <div class="workspace-toolbar">
+    <div class="mode-switch" role="group" aria-label="提示詞模式">
+      <button type="button" id="btnModeNew" aria-pressed="true" aria-controls="modeNewProjectForm">新專案模式</button>
+      <button type="button" id="btnModeDebug" aria-pressed="false" aria-controls="modeDebugForm">除錯維護模式</button>
+    </div>
+    <p class="muted">* 為必填欄位</p>
+  </div>
+
+  <main class="workspace">
+    <form id="appForm" class="form-column">
+      <section class="panel">
+        <h2>目標 AI 與工作模式</h2>
+        <div class="field">
+          <label for="targetModel">目標 AI *</label>
+          <select id="targetModel" name="targetModel" required aria-describedby="targetModelHelp targetModelError">
+            <option value="generic" selected>通用 AI</option>
+            <option value="chatgpt">ChatGPT</option>
+            <option value="claude">Claude</option>
+            <option value="gemini">Gemini</option>
+          </select>
+          <p id="targetModelHelp" class="help-text">選擇提示詞的輸出偏好；所有內容都可在本機編輯。</p>
+          <p id="targetModelError" class="field-error"></p>
+        </div>
+      </section>
+
+      <div id="modeNewProjectForm" class="mode-panel">
+      <section class="panel">
+        <h2>【A. 專案基本資料】</h2>
+        <div class="fields">
+          <div class="field">
+            <label for="toolName">工具名稱 *</label>
+            <input type="text" id="toolName" value="企業級網路與系統綜合診斷工具" name="toolName" required aria-describedby="toolNameError">
+            <p id="toolNameError" class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="toolEnName">英文名稱</label>
+            <input type="text" id="toolEnName" value="WinSysNet-Diagnostics" name="toolEnName">
+          </div>
+          <div class="field">
+            <label for="toolType">工具類型 (選單)</label>
+            <select id="toolType" name="toolType"><option value="網路診斷">網路診斷</option>
+            <option value="系統維運">系統維運</option>
+            <option value="資安鑑識 / 事件分析">資安鑑識 / 事件分析</option>
+            <option value="Registry / GPO / 啟動項">Registry / GPO / 啟動項</option>
+            <option value="服務與程序管理">服務與程序管理</option>
+            <option value="硬體診斷">硬體診斷</option>
+            <option value="綜合管理工具" selected>綜合管理工具</option></select>
+          </div>
+          <div class="field">
+            <label for="targetUsers">主要使用者 (選單)</label>
+            <select id="targetUsers" name="targetUsers"><option value="IT 系統管理員 / 網路工程師" selected>IT 系統管理員 / 網路工程師</option>
+            <option value="SOC 資安分析師 / 端點鑑識專家">SOC 資安分析師 / 端點鑑識專家</option>
+            <option value="Helpdesk 第一線技術支援">Helpdesk 第一線技術支援</option>
+            <option value="DevOps / 自動化維運工程師">DevOps / 自動化維運工程師</option>
+            <option value="教育訓練講師 / 實驗室學生">教育訓練講師 / 實驗室學生</option>
+            <option value="一般企業員工 / 跨部門使用者">一般企業員工 / 跨部門使用者</option></select>
+          </div>
+          <div class="field">
+            <label for="environment">使用環境 (選單 - 已擴充選項)</label>
+            <select id="environment" name="environment"><option value="Active Directory 企業網域環境 (AD Domain Joined)" selected>Active Directory 企業網域環境 (AD Domain Joined)</option>
+            <option value="Entra ID (Azure AD) / 混合雲端點環境 (Hybrid Joined)">Entra ID (Azure AD) / 混合雲端點環境 (Hybrid Joined)</option>
+            <option value="企業零信任 (Zero Trust) 嚴格管控端點">企業零信任 (Zero Trust) 嚴格管控端點</option>
+            <option value="實體隔離高資安網域 (Air-Gapped Network)">實體隔離高資安網域 (Air-Gapped Network)</option>
+            <option value="伺服器機房 / 數據中心 (Windows Server Member/DC)">伺服器機房 / 數據中心 (Windows Server Member/DC)</option>
+            <option value="單機獨立 / 工作群組環境 (Standalone / Workgroup)">單機獨立 / 工作群組環境 (Standalone / Workgroup)</option>
+            <option value="公有雲虛擬機 (AWS / Azure / GCP Windows VM)">公有雲虛擬機 (AWS / Azure / GCP Windows VM)</option>
+            <option value="教學實驗室 / 訓練中心 (Lab / Educational)">教學實驗室 / 訓練中心 (Lab / Educational)</option></select>
+          </div>
+          <div class="field">
+            <label for="deployScale">預估部署規模 (選單)</label>
+            <select id="deployScale" name="deployScale"><option value="1 台 (個人 / 檢測專用)">1 台 (個人 / 檢測專用)</option>
+            <option value="10 台 (小型團隊 / 門市端點)">10 台 (小型團隊 / 門市端點)</option>
+            <option value="100 台 (中型企業 / 部署至部門)" selected>100 台 (中型企業 / 部署至部門)</option>
+            <option value="1000 台以上 (大型企業 / 跨區全域部署)">1000 台以上 (大型企業 / 跨區全域部署)</option></select>
+          </div>
+          <div class="field field--wide">
+            <label for="purpose">主要用途 *</label>
+            <textarea id="purpose" rows="2" name="purpose" required aria-describedby="purposeError">解決企業端點連線異常、DNS 解析慢、防火牆阻擋、異常啟動項與服務健康度的診斷與自動修復。</textarea>
+            <p id="purposeError" class="field-error"></p>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>【B. 開發環境】</h2>
+        <div class="fields">
+          <div class="field">
+            <label for="osEnv">作業系統 (選單)</label>
+            <select id="osEnv" name="osEnv"><option value="Windows 10 / Windows 11 / Windows Server 通用" selected>Windows 10 / 11 / Server 通用</option>
+            <option value="Windows 11 專用">Windows 11 專用</option>
+            <option value="Windows Server 2016/2019/2022 專用">Windows Server 專用</option>
+            <option value="舊版相容 (Windows 7 / Server 2008 R2 以上)">舊版相容 (Win7 / Server 2008R2+)</option></select>
+          </div>
+          <div class="field">
+            <label for="psVersion">PowerShell 版本 (選單)</label>
+            <select id="psVersion" name="psVersion"><option value="Windows PowerShell 5.1 (預設相容性優先)" selected>Windows PowerShell 5.1 (預設原生)</option>
+            <option value="PowerShell 7.x (跨平台/效能優先)">PowerShell 7.x (效能優先)</option>
+            <option value="兩者皆需完全相容 (PS 5.1 & PS 7.x)">兩者皆需完全相容 (PS 5.1 & 7.x)</option></select>
+          </div>
+          <div class="field">
+            <label for="guiTech">GUI 技術 (選單)</label>
+            <select id="guiTech" name="guiTech"><option value="WinForms (System.Windows.Forms)" selected>WinForms (原生支援免外包)</option>
+            <option value="WPF (XAML / PresentationFramework)">WPF (現代視覺風格)</option>
+            <option value="Console GUI (Spectre.Console / CLI Menu)">Console GUI (命令列選單)</option></select>
+          </div>
+          <div class="field">
+            <label for="adminPrivilege">執行權限 (選單)</label>
+            <select id="adminPrivilege" name="adminPrivilege"><option value="全部需系統管理員權限 (Run as Administrator)" selected>全部需系統管理員 (Administrator)</option>
+            <option value="部分功能需管理員權限 (未提升時停用進階按鈕)">部分功能需管理員權限</option>
+            <option value="一般使用者權限即可執行">一般使用者權限即可</option></select>
+          </div>
+          <div class="field">
+            <label for="runtimeThirdParty">執行階段第三方模組 (選單)</label>
+            <select id="runtimeThirdParty" name="runtimeThirdParty"><option value="none" selected>不允許（僅使用 Windows 原生 Cmdlet / .NET API）</option>
+            <option value="allowed">允許指定模組（須列出名稱、版本與授權）</option></select>
+          </div>
+          <div class="field">
+            <label for="packagingTool">建置／封裝工具 (選單)</label>
+            <select id="packagingTool" name="packagingTool"><option value="ps2exe" selected>Invoke-PS2EXE（封裝為單一 EXE）</option>
+            <option value="none">不使用（保持獨立 .ps1 腳本）</option></select>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>【C. 核心功能需求】</h2>
+        <fieldset class="feature-group" aria-describedby="featuresError">
+          <legend>功能清單 (逐項填寫)</legend>
+          <div id="featureList" class="feature-list">
+            <div class="feature-row">
+              <div class="field"><label for="feature-1">功能 1</label><input id="feature-1" name="features" class="feature-item" type="text" value="網路介面與 Gateway / DNS 延遲與封包遺失診斷"></div>
+              <button type="button" id="btnRemoveFeature-1" class="button--danger" data-action="remove-feature" aria-label="移除功能 1">移除</button>
+            </div>
+            <div class="feature-row">
+              <div class="field"><label for="feature-2">功能 2</label><input id="feature-2" name="features" class="feature-item" type="text" value="異常系統服務與 Auto-start 啟動項檢視"></div>
+              <button type="button" id="btnRemoveFeature-2" class="button--danger" data-action="remove-feature" aria-label="移除功能 2">移除</button>
+            </div>
+            <div class="feature-row">
+              <div class="field"><label for="feature-3">功能 3</label><input id="feature-3" name="features" class="feature-item" type="text" value="關鍵 Windows 事件日誌 (Event Log 4625/4624 等) 統計分析"></div>
+              <button type="button" id="btnRemoveFeature-3" class="button--danger" data-action="remove-feature" aria-label="移除功能 3">移除</button>
+            </div>
+            <div class="feature-row">
+              <div class="field"><label for="feature-4">功能 4</label><input id="feature-4" name="features" class="feature-item" type="text" value="防火牆規則與對外連線 Socket 風險檢測"></div>
+              <button type="button" id="btnRemoveFeature-4" class="button--danger" data-action="remove-feature" aria-label="移除功能 4">移除</button>
+            </div>
+            <div class="feature-row">
+              <div class="field"><label for="feature-5">功能 5</label><input id="feature-5" name="features" class="feature-item" type="text" value="一鍵產出 JSON/HTML 診斷報告與建議修復措施"></div>
+              <button type="button" id="btnRemoveFeature-5" class="button--danger" data-action="remove-feature" aria-label="移除功能 5">移除</button>
+            </div>
+          </div>
+          <p id="featuresError" class="field-error"></p>
+          <button type="button" id="btnAddFeature" class="button--secondary">新增功能項目</button>
+        </fieldset>
+        <div class="fields">
+          <div class="field">
+            <label for="queryTargets">查詢資料目標</label>
+            <input type="text" id="queryTargets" value="IP, DNS, Process, Service, Registry, Event Log" name="queryTargets">
+          </div>
+          <div class="field">
+            <label for="actionTypes">執行動作類型</label>
+            <input type="text" id="actionTypes" value="查詢、診斷、停用、重設、匯出、修復建議" name="actionTypes">
+          </div>
+          <div class="field">
+            <label for="outputResults">產出結果格式</label>
+            <input type="text" id="outputResults" value="結構化物件、風險分數、診斷分析報告、建議修復步驟" name="outputResults">
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>【D. GUI 需求】</h2>
+        <div class="fields">
+          <div class="field field--wide">
+            <label for="guiLayout">GUI 尺寸與版面配置 (選單 - 已擴充選項)</label>
+            <select id="guiLayout" name="guiLayout"><option value="1450 × 900【全功能控制台】(左側分類選單、中央 DataGridView、右側屬性與按鈕、下方彩色 Log)" selected>
+            1450 × 900【全功能控制台】(左側分類 / 中央 DataGridView / 右側屬性按鈕 / 下方彩色 Log)
+            </option>
+            <option value="1280 × 800【標準三欄式儀表板】(左側 TreeView 樹狀選單、中央數據面板、右側快速修復按鈕、下方狀態列)">
+            1280 × 800【標準三欄式儀表板】(左側 TreeView / 中央數據 / 右側修復按鈕 / 下方狀態列)
+            </option>
+            <option value="1024 × 768【經典 Tab 分頁版面】(頂部 Tab 頁籤切換、中央主要功能區、下方即時 Log 控制台)">
+            1024 × 768【經典 Tab 分頁】(頂部 Tab 切換 / 中央功能區 / 下方 Log 控制台)
+            </option>
+            <option value="800 × 600【精簡引導精靈型 Wizard】(頂部步驟圖示導覽、中央選擇與處理結果、下方下一步與取消鈕)">
+            800 × 600【精簡引導精靈】(頂部步驟導覽 / 中央處理區 / 下方導覽按鈕)
+            </option>
+            <option value="650 × 500【輕量化單頁診斷工具】(左側 ListBox 功能清單、右側數據檢視與修復、下方快速執行按鈕)">
+            650 × 500【輕量單頁工具】(左 ListBox 清單 / 右數據與修復 / 下執行按鈕)
+            </option>
+            <option value="1920 × 1080【寬螢幕雙欄監控站】(左側雙層 DataGridView 比對、右側統計圖表與指標、底部懸浮日誌)">
+            1920 × 1080【寬螢幕監控站】(雙 DataGridView 比對 / 右側圖表 / 懸浮 Log)
+            </option>
+            <option value="自訂縮放版面【SplitContainer 彈性拖曳】(預設 1280 × 720，支援畫面比例動態縮放與視窗最大化)">
+            自訂縮放版面【SplitContainer 彈性拖曳】(支援畫面比例縮放與最大化)
+            </option></select>
+          </div>
+          <div class="field">
+            <label for="guiPresentation">功能呈現控制項 (選單)</label>
+            <select id="guiPresentation" name="guiPresentation"><option value="DataGridView (表格化呈現，支援排序與顏色標示)" selected>DataGridView (表格化呈現)</option>
+            <option value="TabControl (分頁模組化呈現)">TabControl (分頁模組化)</option>
+            <option value="TreeView + Detail Panel (樹狀層級 + 詳細面板)">TreeView (樹狀層級結構)</option>
+            <option value="ListBox + RichTextBox Log (清單 + 文字日誌)">ListBox (簡易清單)</option></select>
+          </div>
+          <div class="field">
+            <label for="exportFormats">資料匯出支援 (選單)</label>
+            <select id="exportFormats" name="exportFormats"><option value="CSV／JSON／HTML／TXT 完整支援" selected>CSV／JSON／HTML／TXT 完整支援</option>
+            <option value="僅 CSV / JSON 結構化資料">僅 CSV / JSON</option>
+            <option value="僅 HTML 網頁格式報告">僅 HTML 報告</option>
+            <option value="不需要匯出功能">不需要匯出功能</option></select>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>【E. 診斷與資安需求】</h2>
+        <div class="fields">
+          <div class="field">
+            <label for="riskAssessment">健康狀態與風險評分 (選單)</label>
+            <select id="riskAssessment" name="riskAssessment"><option value="score100" selected>是 (0-100分，四級標示加註原因)</option>
+            <option value="僅狀態標記 (正常/注意/警告/危險)，不計總分">僅狀態標記 (正常/注意/警告/危險)</option>
+            <option value="否 (僅顯示原始查詢結果)">否 (僅顯示原始查詢結果)</option></select>
+          </div>
+          <div class="field">
+            <label for="mitreIntelligence">MITRE ATT&CK &amp; 威脅情報 (選單)</label>
+            <select id="mitreIntelligence" name="mitreIntelligence"><option value="需要對應 MITRE ATT&CK 框架與異常行為偵測" selected>需要對應 MITRE ATT&CK 框架</option>
+            <option value="不需要 MITRE 對應">不需要 MITRE 對應</option></select>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>【F. 特別限制】</h2>
+        <div class="fields">
+          <div class="field field--wide">
+            <label for="specialConstraints">特別限制與開發補充說明</label>
+            <textarea id="specialConstraints" rows="3" name="specialConstraints">嚴禁阻塞 UI 線程；所有背景任務需支援 CancellationToken/Runspace 取消；危險變更（如停用服務、刪除登錄檔或重設網路）必須強制二次確認並自動備份設定。</textarea>
+          </div>
+        </div>
+      </section>
+      </div>
+
+      <fieldset id="modeDebugForm" class="mode-panel mode-debug hidden" disabled>
+        <legend class="visually-hidden">除錯維護模式</legend>
+      <section class="panel">
+        <h2>【G. 問題基本資訊】</h2>
+        <div class="fields">
+          <div class="field">
+            <label for="dbgToolName">受影響工具 / 模組名稱 *</label>
+            <input type="text" id="dbgToolName" value="" placeholder="例如：Show-NetworkDiagnosticsPlatform" name="dbgToolName" required aria-describedby="dbgToolNameError">
+            <p id="dbgToolNameError" class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="dbgFileScope">受影響檔案路徑 / 行數範圍</label>
+            <input type="text" id="dbgFileScope" value="" placeholder="例如：Tool.ps1 第 800~950 行" name="dbgFileScope">
+          </div>
+          <div class="field">
+            <label for="dbgPsVersion">PowerShell 執行環境 (選單)</label>
+            <select id="dbgPsVersion" name="dbgPsVersion"><option value="Windows PowerShell 5.1" selected>Windows PowerShell 5.1</option>
+            <option value="PowerShell 7.x">PowerShell 7.x</option>
+            <option value="兩者皆需相容 (PS 5.1 & 7.x)">兩者皆需相容 (PS 5.1 & 7.x)</option></select>
+          </div>
+          <div class="field">
+            <label for="dbgRegression">是否為回歸 (Regression) (選單)</label>
+            <select id="dbgRegression" name="dbgRegression"><option value="是，先前版本正常，近期變更後開始出現" selected>是，先前版本正常，近期改動後出現</option>
+            <option value="否，從一開始就有此問題">否，從一開始就有此問題</option>
+            <option value="不確定">不確定</option></select>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>【H. 問題描述】</h2>
+        <div class="fields">
+          <div class="field field--wide">
+            <label for="dbgErrorDesc">錯誤訊息 / 異常行為 (完整貼上) *</label>
+            <textarea id="dbgErrorDesc" rows="3" placeholder="貼上完整錯誤訊息、堆疊追蹤，或描述異常畫面/行為" name="dbgErrorDesc" required aria-describedby="dbgErrorDescError"></textarea>
+            <p id="dbgErrorDescError" class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="dbgExpected">預期行為</label>
+            <textarea id="dbgExpected" rows="2" placeholder="應該要發生什麼事" name="dbgExpected"></textarea>
+          </div>
+          <div class="field">
+            <label for="dbgActual">實際行為</label>
+            <textarea id="dbgActual" rows="2" placeholder="實際上發生了什麼事" name="dbgActual"></textarea>
+          </div>
+          <div class="field field--wide">
+            <label for="dbgAttempted">已嘗試過的修法 / 排除步驟</label>
+            <textarea id="dbgAttempted" rows="2" placeholder="已經試過哪些方法，結果如何（避免 AI 重複建議同樣的方案）" name="dbgAttempted"></textarea>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>【I. 既有程式碼片段】</h2>
+        <div class="fields">
+          <div class="field field--wide">
+            <label for="dbgCodeSnippet">貼上相關程式碼 (僅需疑似出問題的區塊，避免整份貼上稀釋重點)</label>
+            <textarea id="dbgCodeSnippet" rows="8" placeholder="貼上 PowerShell / WinForms 相關程式碼片段..." name="dbgCodeSnippet"></textarea>
+          </div>
+        </div>
+      </section>
+      <section class="panel">
+        <h2>【J. 修復限制與驗收標準】</h2>
+        <div class="fields">
+          <div class="field">
+            <label for="dbgFixScope">修復範圍限制 (選單)</label>
+            <select id="dbgFixScope" name="dbgFixScope"><option value="僅修改必要行數，不得大範圍重構未受影響的程式碼" selected>僅修改必要行數，禁止大範圍重構</option>
+            <option value="可適度重構相關函式，但不得改變對外呼叫介面">可適度重構，但不得改對外介面</option>
+            <option value="允許重構整個模組（附完整回歸測試）">允許重構整個模組</option></select>
+          </div>
+          <div class="field">
+            <label for="dbgSeverity">優先程度 (選單)</label>
+            <select id="dbgSeverity" name="dbgSeverity"><option value="緊急 (阻斷性錯誤，影響生產環境)">緊急 (阻斷性錯誤)</option>
+            <option value="高 (功能異常但有暫時替代方案)" selected>高 (功能異常，有暫時替代方案)</option>
+            <option value="中 (邊緣案例或非核心功能)">中 (邊緣案例)</option>
+            <option value="低 (優化建議)">低 (優化建議)</option></select>
+          </div>
+          <div class="field field--wide">
+            <label for="dbgAcceptance">驗收標準 / 回歸測試要求</label>
+            <textarea id="dbgAcceptance" rows="2" placeholder="修復後如何確認問題已解決？需涵蓋哪些既有功能不能被破壞？" name="dbgAcceptance">修復後需說明根因；提供修改前後 diff；並列出至少 3 項需人工重新測試的既有功能點，確保未產生副作用。</textarea>
+          </div>
+        </div>
+      </section>
+      </fieldset>
+
+      <section class="panel storage-panel" aria-labelledby="storageHeading">
+        <h2 id="storageHeading">本機保存與 JSON 備份</h2>
+        <div class="checkbox-field">
+          <input type="checkbox" id="saveLocally" name="saveLocally" aria-describedby="storageHelp">
+          <label for="saveLocally">在此瀏覽器儲存一般專案設定（自行選擇）</label>
+        </div>
+        <p id="storageHelp" class="help-text">除錯錯誤訊息、程式碼與其他除錯內容不會自動保存。JSON 匯出會包含目前內容，分享前請確認。</p>
+        <div class="field">
+          <label for="jsonImport">匯入 JSON 專案</label>
+          <input type="file" id="jsonImport" name="jsonImport" accept=".json,application/json">
+        </div>
+        <div class="actions">
+          <button type="button" id="btnExportJson">匯出 JSON</button>
+          <button type="button" id="btnClearStorage" class="button--danger">清除本機資料</button>
+        </div>
+      </section>
+    </form>
+
+    <section class="preview-column panel" aria-labelledby="previewHeading">
+      <div class="preview-header">
+        <div>
+          <p class="eyebrow">PROMPT PREVIEW</p>
+          <h2 id="previewHeading">提示詞預覽</h2>
+        </div>
+        <div class="actions" role="group" aria-label="提示詞輸出">
+          <button type="button" id="btnCopy" class="button--primary">複製提示詞</button>
+          <button type="button" id="btnDownload">下載 .md</button>
+        </div>
+      </div>
+      <p id="statusRegion" class="status" role="status" aria-live="polite" aria-atomic="true" aria-label="操作狀態">填寫左側需求後，可在此檢視提示詞。</p>
+      <pre id="promptPreview" tabindex="0" aria-label="產生的提示詞（唯讀）">提示詞預覽區</pre>
+      <div class="preview-footer">
+        <span id="charCount">總字數：0 字</span>
+        <span>通用 / ChatGPT / Claude / Gemini</span>
+      </div>
+    </section>
+  </main>
+  <footer class="page-footer">Windows 工具提示詞 v3.0 · AI 產出請經人工審查。</footer>
 </body>
 </html>
