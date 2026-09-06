@@ -67,6 +67,26 @@ test('requires traceable scoring and unscorable output', () => {
     .forEach(value => assertIncludes(text, value));
 });
 
+test('requires scoring weights to total exactly 100', () => {
+  const text = PromptEngine.buildRiskSection({ riskAssessment: 'score100' });
+
+  assertIncludes(text, '所有權重總和必須恰為 100');
+});
+
+test('rejects non-finite or out-of-range scores without clamping', () => {
+  const text = PromptEngine.buildRiskSection({ riskAssessment: 'score100' });
+
+  assertIncludes(text, '最終分數必須是 0–100 範圍內的有限數值');
+  assertIncludes(text, '權重總和不等於 100、最終分數不是有限數值或超出 0–100 時，輸出「不可評分」');
+  assertIncludes(text, '不得截斷、箝制或自動校正分數');
+});
+
+test('requires MITRE technique ID plus version or knowledge source', () => {
+  const text = PromptEngine.buildRiskSection({ riskAssessment: 'score100' });
+
+  assertIncludes(text, 'technique ID 與版本或知識來源');
+});
+
 test('assembles a new-project prompt with bounded values and explicit deliverables', () => {
   const text = PromptEngine.generateNewProjectPrompt({
     toolName: '工具甲',
