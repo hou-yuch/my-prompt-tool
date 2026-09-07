@@ -102,15 +102,22 @@
   let initialized = false;
   let dependencies;
 
-  function defaultDependencies() {
-    return {
+  function defaultDependencies(options) {
+    const defaults = {
       clipboard: global.navigator && global.navigator.clipboard,
       url: global.URL,
       Blob: global.Blob,
       confirm: typeof global.confirm === 'function' ? global.confirm.bind(global) : () => false,
-      storage: global.localStorage,
       FileReader: global.FileReader
     };
+    if (!Object.prototype.hasOwnProperty.call(options, 'storage')) {
+      try {
+        defaults.storage = global.localStorage;
+      } catch (error) {
+        defaults.storage = null;
+      }
+    }
+    return defaults;
   }
 
   function cloneFormData(source) {
@@ -467,7 +474,8 @@
   }
 
   function initialize(options) {
-    dependencies = Object.assign(defaultDependencies(), options || {});
+    const settings = options || {};
+    dependencies = Object.assign(defaultDependencies(settings), settings);
     if (!listenersBound) {
       document.addEventListener('click', handleClick);
       document.getElementById('appForm').addEventListener('input', handleInput);

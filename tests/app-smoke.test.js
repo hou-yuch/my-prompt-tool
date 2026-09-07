@@ -354,6 +354,43 @@
       assertEqual(previewUpdates, 1);
       global.PromptApp.applyDocument({ mode: 'new', targetModel: 'generic', formData: global.PromptApp.DEFAULTS.new });
     });
+    test('initialization stays usable when global storage access is denied', () => {
+      const original = Object.getOwnPropertyDescriptor(global, 'localStorage');
+      const preview = document.getElementById('promptPreview').textContent;
+      Object.defineProperty(global, 'localStorage', {
+        configurable: true,
+        get() { throw new Error('storage-denied'); }
+      });
+      try {
+        assertEqual(global.PromptApp.initialize(), global.PromptApp);
+        assertEqual(document.getElementById('promptPreview').textContent, preview);
+      } finally {
+        if (original) Object.defineProperty(global, 'localStorage', original);
+        else delete global.localStorage;
+      }
+    });
+    test('an injected storage adapter avoids evaluating denied global storage', () => {
+      const original = Object.getOwnPropertyDescriptor(global, 'localStorage');
+      const adapter = { getItem() { return null; }, setItem() {}, removeItem() {} };
+      let selected = 0;
+      const options = {};
+      Object.defineProperty(options, 'storage', {
+        enumerable: true,
+        get() { selected += 1; return adapter; }
+      });
+      Object.defineProperty(global, 'localStorage', {
+        configurable: true,
+        get() { throw new Error('storage-denied'); }
+      });
+      try {
+        assertEqual(global.PromptApp.initialize(options), global.PromptApp);
+        assertEqual(selected, 1);
+      } finally {
+        if (original) Object.defineProperty(global, 'localStorage', original);
+        else delete global.localStorage;
+        global.PromptApp.initialize();
+      }
+    });
     return global.TestHarness.run();
   };
 })(window);
