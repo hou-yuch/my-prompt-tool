@@ -41,6 +41,19 @@
         assertEqual(control.getAttribute('aria-describedby').split(' ').includes(error.id), true);
       });
     });
+    test('features communicate at least one required entry and associate group errors', () => {
+      const group = document.getElementById('featureList').closest('fieldset');
+      const legend = group.querySelector('legend');
+      assertEqual(legend.textContent.includes('必填'), true);
+      assertEqual(legend.textContent.includes('至少填寫一項'), true);
+      assertEqual(legend.getClientRects().length > 0, true);
+      const descriptions = group.getAttribute('aria-describedby').split(' ');
+      assertEqual(descriptions.includes('featuresRequirement'), true);
+      assertEqual(document.getElementById('featuresRequirement').textContent.includes('至少填寫一項'), true);
+      assertEqual(descriptions.includes('featuresError'), true);
+      assertEqual(document.getElementById('featuresError').classList.contains('field-error'), true);
+      assertEqual([...group.querySelectorAll('.feature-item')].some(input => input.required || input.getAttribute('aria-required') === 'true'), false);
+    });
     test('controller anchors and both Traditional Chinese modes exist', () => {
       ['appForm', 'targetModel', 'modeNewProjectForm', 'modeDebugForm', 'featureList', 'promptPreview', 'statusRegion', 'saveLocally', 'jsonImport', 'btnExportJson', 'btnClearStorage', 'btnReset', 'btnCopy', 'btnDownload'].forEach(id =>
         assertEqual(document.getElementById(id) !== null, true));
