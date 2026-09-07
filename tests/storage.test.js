@@ -157,7 +157,7 @@ test('parseImport rejects version 0 without inventing a migration', () => {
   const parsed = PromptStorage.parseImport('{"schemaVersion":0,"formData":{}}');
 
   assertEqual(parsed.ok, false);
-  assertIncludes(parsed.error, '不支援');
+  assertEqual(parsed.error, '不支援 schemaVersion 0。');
 });
 
 test('parseImport rejects malformed JSON and non-object roots', () => {

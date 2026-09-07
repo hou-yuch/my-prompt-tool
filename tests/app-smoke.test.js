@@ -4,6 +4,38 @@
   // Assertions inspect the loaded application, including its browser layout.
   global.runAppSmokeTests = function () {
     const { test, assertEqual, assertDeepEqual } = global.TestHarness;
+
+    function createFakeStorage(initialValues, failures) {
+      const values = Object.assign({}, initialValues);
+      const blocked = Object.assign({}, failures);
+      return {
+        getCalls: [],
+        setCalls: [],
+        removeCalls: [],
+        getItem(key) {
+          this.getCalls.push(key);
+          if (blocked.getItem) throw new Error(blocked.getItem);
+          return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : null;
+        },
+        setItem(key, value) {
+          this.setCalls.push({ key, value: String(value) });
+          if (blocked.setItem) throw new Error(blocked.setItem);
+          values[key] = String(value);
+        },
+        removeItem(key) {
+          this.removeCalls.push(key);
+          if (blocked.removeItem) throw new Error(blocked.removeItem);
+          delete values[key];
+        },
+        value(key) {
+          return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : null;
+        },
+        lastJson() {
+          const last = this.setCalls[this.setCalls.length - 1];
+          return last ? JSON.parse(last.value) : null;
+        }
+      };
+    }
     test('every label explicitly associates with its control', () => {
       const labels = [...document.querySelectorAll('label[for]')];
       assertEqual(labels.length, document.querySelectorAll('label').length);
@@ -111,7 +143,8 @@
     test('controller exposes complete canonical defaults and renders the initial preview', () => {
       assertEqual(typeof global.PromptApp, 'object');
       ['collectDocument', 'applyDocument', 'resetCurrentMode', 'renderPrompt', 'showStatus',
-        'copyPrompt', 'downloadPrompt', 'exportJson', 'importJsonText', 'initialize']
+        'copyPrompt', 'downloadPrompt', 'exportJson', 'importJsonText', 'initialize',
+        'setPersistenceEnabled', 'restorePersistedProject', 'clearPersistedProject']
         .forEach(name => assertEqual(typeof global.PromptApp[name], 'function'));
       assertDeepEqual(Object.keys(global.PromptApp.DEFAULTS.new), [
         'toolName', 'toolEnName', 'toolType', 'targetUsers', 'environment', 'deployScale',
@@ -390,6 +423,201 @@
         else delete global.localStorage;
         global.PromptApp.initialize();
       }
+    });
+    test('initialization with empty or denied storage writes nothing and keeps generation usable', () => {
+      const empty = createFakeStorage();
+      global.PromptApp.applyDocument({
+        mode: 'new', targetModel: 'generic',
+        formData: Object.assign({}, global.PromptApp.DEFAULTS.new, { toolName: 'Keep Empty' })
+      });
+      assertEqual(global.PromptApp.initialize({ storage: empty }), global.PromptApp);
+      assertDeepEqual(empty.getCalls, [PromptStorage.STORAGE_KEY]);
+      assertEqual(empty.setCalls.length, 0);
+      assertEqual(document.getElementById('saveLocally').checked, false);
+      assertEqual(document.getElementById('promptPreview').textContent.includes('Keep Empty'), true);
+
+      const denied = createFakeStorage({}, { getItem: 'storage denied' });
+      const before = global.PromptApp.collectDocument();
+      assertEqual(global.PromptApp.initialize({ storage: denied }), global.PromptApp);
+      assertDeepEqual(denied.getCalls, [PromptStorage.STORAGE_KEY]);
+      assertEqual(denied.setCalls.length, 0);
+      assertEqual(document.getElementById('saveLocally').checked, false);
+      assertDeepEqual(global.PromptApp.collectDocument(), before);
+      assertEqual(global.PromptApp.renderPrompt().ok, true);
+    });
+    test('a valid stored project restores as prior opt-in without an initialization write', () => {
+      const stored = PromptStorage.createPersistableProject({
+        mode: 'new', targetModel: 'gemini',
+        formData: Object.assign({}, global.PromptApp.DEFAULTS.new, {
+          toolName: 'Restored Tool', purpose: 'Restored purpose', features: ['Restored feature']
+        })
+      });
+      const fake = createFakeStorage({ [PromptStorage.STORAGE_KEY]: JSON.stringify(stored) });
+      global.PromptApp.applyDocument({ mode: 'new', targetModel: 'generic', formData: global.PromptApp.DEFAULTS.new });
+      global.PromptApp.initialize({ storage: fake });
+
+      assertEqual(fake.setCalls.length, 0);
+      assertEqual(fake.getCalls[0], PromptStorage.STORAGE_KEY);
+      assertEqual(document.getElementById('saveLocally').checked, true);
+      assertEqual(global.PromptApp.collectDocument().targetModel, 'gemini');
+      assertEqual(global.PromptApp.collectDocument().formData.toolName, 'Restored Tool');
+    });
+    test('invalid stored data leaves the form untouched and persistence disabled', () => {
+      const invalidText = '{"schemaVersion":0,"formData":{"toolName":"Do not apply"}}';
+      const fake = createFakeStorage({ [PromptStorage.STORAGE_KEY]: invalidText });
+      global.PromptApp.applyDocument({
+        mode: 'new', targetModel: 'claude',
+        formData: Object.assign({}, global.PromptApp.DEFAULTS.new, { toolName: 'Keep Current' })
+      });
+      const before = global.PromptApp.collectDocument();
+      const restored = global.PromptApp.initialize({ storage: fake });
+
+      assertEqual(restored, global.PromptApp);
+      assertDeepEqual(fake.getCalls, [PromptStorage.STORAGE_KEY]);
+      assertDeepEqual(global.PromptApp.collectDocument(), before);
+      assertEqual(document.getElementById('saveLocally').checked, false);
+      assertEqual(fake.setCalls.length, 0);
+      assertEqual(fake.value(PromptStorage.STORAGE_KEY), invalidText);
+    });
+    test('opt-in immediately saves only the new-project form and shows the privacy reminder', () => {
+      const fake = createFakeStorage();
+      global.PromptApp.initialize({ storage: fake });
+      global.PromptApp.applyDocument({
+        mode: 'new', targetModel: 'chatgpt',
+        formData: Object.assign({}, global.PromptApp.DEFAULTS.new, {
+          toolName: 'Safe Project', purpose: 'Safe purpose', features: ['Safe feature']
+        })
+      });
+      const checkbox = document.getElementById('saveLocally');
+      checkbox.checked = true;
+      checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+      const saved = fake.lastJson();
+
+      assertEqual(fake.setCalls.length, 1);
+      assertEqual(fake.setCalls[0].key, PromptStorage.STORAGE_KEY);
+      assertEqual(document.getElementById('saveLocally').checked, true);
+      assertEqual(saved.mode, 'new');
+      assertEqual(saved.formData.toolName, 'Safe Project');
+      ['errorDesc', 'codeSnippet', 'attempted'].forEach(key =>
+        assertEqual(Object.prototype.hasOwnProperty.call(saved.formData, key), false));
+      assertEqual(document.getElementById('statusRegion').textContent.includes('除錯'), true);
+      assertEqual(document.getElementById('statusRegion').textContent.includes('不會保存'), true);
+      document.getElementById('toolName').value = 'Safe Project Updated';
+      document.getElementById('toolName').dispatchEvent(new Event('input', { bubbles: true }));
+      assertEqual(fake.setCalls.length, 2);
+      assertEqual(fake.lastJson().formData.toolName, 'Safe Project Updated');
+    });
+    test('opt-in from debug mode saves the hidden new-project state as mode new', () => {
+      const fake = createFakeStorage();
+      global.PromptApp.initialize({ storage: fake });
+      global.PromptApp.applyDocument({
+        mode: 'new', targetModel: 'generic',
+        formData: Object.assign({}, global.PromptApp.DEFAULTS.new, { toolName: 'Hidden Safe State' })
+      });
+      global.PromptApp.applyDocument({
+        mode: 'debug', targetModel: 'claude',
+        formData: Object.assign({}, global.PromptApp.DEFAULTS.debug, {
+          toolName: 'Debug Tool', errorDesc: 'secret error', attempted: 'secret attempt',
+          codeSnippet: 'secret code'
+        })
+      });
+      global.PromptApp.setPersistenceEnabled(true);
+      const saved = fake.lastJson();
+
+      assertEqual(saved.mode, 'new');
+      assertEqual(saved.formData.toolName, 'Hidden Safe State');
+      assertEqual(JSON.stringify(saved).includes('secret'), false);
+    });
+    test('save failure disables future writes and preserves the in-memory form', () => {
+      const fake = createFakeStorage({}, { setItem: 'quota denied' });
+      global.PromptApp.initialize({ storage: fake });
+      global.PromptApp.applyDocument({
+        mode: 'new', targetModel: 'generic',
+        formData: Object.assign({}, global.PromptApp.DEFAULTS.new, { toolName: 'Unsaved In Memory' })
+      });
+      const before = global.PromptApp.collectDocument();
+      const failed = global.PromptApp.setPersistenceEnabled(true);
+      const failureStatus = document.getElementById('statusRegion').textContent;
+      document.getElementById('toolName').value = 'Still In Memory';
+      document.getElementById('toolName').dispatchEvent(new Event('input', { bubbles: true }));
+
+      assertEqual(failed.ok, false);
+      assertEqual(fake.setCalls.length, 1);
+      assertEqual(document.getElementById('saveLocally').checked, false);
+      assertEqual(before.formData.toolName, 'Unsaved In Memory');
+      assertEqual(global.PromptApp.collectDocument().formData.toolName, 'Still In Memory');
+      assertEqual(failureStatus.includes('無法保存'), true);
+    });
+    test('an automatic save failure is not hidden by a preset success status', () => {
+      const fake = createFakeStorage();
+      const setItem = fake.setItem.bind(fake);
+      fake.setItem = function (key, value) {
+        if (this.setCalls.length === 1) {
+          this.setCalls.push({ key, value: String(value) });
+          throw new Error('later write denied');
+        }
+        setItem(key, value);
+      };
+      global.PromptApp.initialize({ storage: fake });
+      global.PromptApp.setPersistenceEnabled(true);
+      document.getElementById('btnPresetNetwork').click();
+
+      assertEqual(fake.setCalls.length, 2);
+      assertEqual(document.getElementById('saveLocally').checked, false);
+      assertEqual(global.PromptApp.collectDocument().formData.toolName, '企業網路連線快速診斷工具');
+      assertEqual(document.getElementById('statusRegion').textContent.includes('無法保存'), true);
+    });
+    test('debug changes never trigger persistence writes', () => {
+      const fake = createFakeStorage();
+      global.PromptApp.initialize({ storage: fake });
+      global.PromptApp.applyDocument({ mode: 'new', targetModel: 'generic', formData: global.PromptApp.DEFAULTS.new });
+      global.PromptApp.applyDocument({
+        mode: 'debug', targetModel: 'generic',
+        formData: Object.assign({}, global.PromptApp.DEFAULTS.debug, { toolName: 'Debug Tool', errorDesc: 'First' })
+      });
+      global.PromptApp.setPersistenceEnabled(true);
+      const writesAfterOptIn = fake.setCalls.length;
+      const error = document.getElementById('dbgErrorDesc');
+      error.value = 'Changed secret';
+      error.dispatchEvent(new Event('input', { bubbles: true }));
+      error.dispatchEvent(new Event('change', { bubbles: true }));
+
+      assertEqual(fake.setCalls.length, writesAfterOptIn);
+      assertEqual(JSON.stringify(fake.lastJson()).includes('Changed secret'), false);
+    });
+    test('clear removes only the project key, disables writes, and reports status', () => {
+      const otherKey = 'unrelated';
+      const fake = createFakeStorage({ [otherKey]: 'keep' });
+      global.PromptApp.initialize({ storage: fake });
+      global.PromptApp.setPersistenceEnabled(true);
+      const writesBeforeClear = fake.setCalls.length;
+      document.getElementById('btnClearStorage').click();
+      const clearStatus = document.getElementById('statusRegion').textContent;
+      document.getElementById('toolName').value = 'After clear';
+      document.getElementById('toolName').dispatchEvent(new Event('input', { bubbles: true }));
+
+      assertDeepEqual(fake.removeCalls, [PromptStorage.STORAGE_KEY]);
+      assertEqual(fake.value(PromptStorage.STORAGE_KEY), null);
+      assertEqual(fake.value(otherKey), 'keep');
+      assertEqual(fake.setCalls.length, writesBeforeClear);
+      assertEqual(document.getElementById('saveLocally').checked, false);
+      assertEqual(clearStatus.includes('已清除'), true);
+    });
+    test('clear failure still disables persistence and reports the adapter error', () => {
+      const fake = createFakeStorage({}, { removeItem: 'clear denied' });
+      global.PromptApp.initialize({ storage: fake });
+      global.PromptApp.setPersistenceEnabled(true);
+      const writesBeforeClear = fake.setCalls.length;
+      const result = global.PromptApp.clearPersistedProject();
+      const clearStatus = document.getElementById('statusRegion').textContent;
+      document.getElementById('toolName').value = 'No future write';
+      document.getElementById('toolName').dispatchEvent(new Event('input', { bubbles: true }));
+
+      assertEqual(result.ok, false);
+      assertEqual(fake.removeCalls.length, 1);
+      assertEqual(fake.setCalls.length, writesBeforeClear);
+      assertEqual(document.getElementById('saveLocally').checked, false);
+      assertEqual(clearStatus.includes('無法清除'), true);
     });
     return global.TestHarness.run();
   };

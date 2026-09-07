@@ -100,6 +100,7 @@
   let currentMode = 'new';
   let listenersBound = false;
   let initialized = false;
+  let persistenceEnabled = false;
   let dependencies;
 
   function defaultDependencies(options) {
@@ -197,21 +198,84 @@
     });
   }
 
+  function collectNewProjectDocument() {
+    const formData = {};
+    NEW_FIELDS.forEach(([key, id]) => {
+      formData[key] = document.getElementById(id).value;
+    });
+    formData.features = [...document.querySelectorAll('#featureList .feature-item')]
+      .map(input => input.value);
+    const ordered = {};
+    Object.keys(DEFAULTS.new).forEach(key => {
+      ordered[key] = key === 'features' ? formData.features : formData[key];
+    });
+    return { mode: 'new', targetModel: document.getElementById('targetModel').value, formData: ordered };
+  }
+
   function collectDocument() {
+    if (currentMode === 'new') return collectNewProjectDocument();
     const formData = {};
     fieldsFor(currentMode).forEach(([key, id]) => {
       formData[key] = document.getElementById(id).value;
     });
-    if (currentMode === 'new') {
-      formData.features = [...document.querySelectorAll('#featureList .feature-item')]
-        .map(input => input.value);
-      const ordered = {};
-      Object.keys(DEFAULTS.new).forEach(key => {
-        ordered[key] = key === 'features' ? formData.features : formData[key];
-      });
-      return { mode: currentMode, targetModel: document.getElementById('targetModel').value, formData: ordered };
+    return {
+      mode: currentMode,
+      targetModel: document.getElementById('targetModel').value,
+      formData
+    };
+  }
+
+  function setPersistenceControl(enabled) {
+    persistenceEnabled = enabled;
+    document.getElementById('saveLocally').checked = enabled;
+  }
+
+  function savePersistedNewProject() {
+    if (!persistenceEnabled) return { ok: true, skipped: true };
+    const result = global.PromptStorage.saveProject(dependencies.storage, collectNewProjectDocument());
+    if (!result.ok) {
+      setPersistenceControl(false);
+      showStatus('error', `無法保存本機資料：${result.error}`);
     }
-    return { mode: currentMode, targetModel: document.getElementById('targetModel').value, formData };
+    return result;
+  }
+
+  function setPersistenceEnabled(enabled) {
+    setPersistenceControl(enabled === true);
+    if (!persistenceEnabled) {
+      showStatus('success', '已關閉本機保存；既有本機資料可使用清除按鈕移除。');
+      return { ok: true, enabled: false };
+    }
+    const result = savePersistedNewProject();
+    if (result.ok) {
+      showStatus('success', '已啟用本機保存：僅保存一般新專案設定；不會保存除錯錯誤、程式碼或其他除錯內容。');
+    }
+    return result;
+  }
+
+  function restorePersistedProject() {
+    setPersistenceControl(false);
+    const result = global.PromptStorage.loadProject(dependencies.storage);
+    if (!result.ok) {
+      showStatus('error', `無法讀取本機資料，本機保存維持關閉：${result.error}`);
+      return result;
+    }
+    if (result.document) {
+      applyDocument(result.document);
+      setPersistenceControl(true);
+    }
+    return result;
+  }
+
+  function clearPersistedProject() {
+    setPersistenceControl(false);
+    const result = global.PromptStorage.clearProject(dependencies.storage);
+    if (result.ok) {
+      showStatus('success', '已清除本機資料，並關閉本機保存。');
+    } else {
+      showStatus('error', `無法清除本機資料：${result.error}`);
+    }
+    return result;
   }
 
   function setMode(mode) {
@@ -316,7 +380,8 @@
     if (!confirmed) return { reset: false, reason: 'cancelled' };
     applyModeData(currentMode, DEFAULTS[currentMode]);
     renderPrompt();
-    showStatus('success', '目前模式已重設。');
+    const saved = currentMode === 'new' ? savePersistedNewProject() : { ok: true };
+    if (saved.ok) showStatus('success', '目前模式已重設。');
     return { reset: true };
   }
 
@@ -429,7 +494,10 @@
       targetModel: document.getElementById('targetModel').value,
       formData: Object.assign(cloneFormData(DEFAULTS.new), cloneFormData(preset))
     });
-    showStatus('success', name === 'network' ? '已載入網路診斷範例。' : '已載入資安鑑識範例。');
+    const saved = savePersistedNewProject();
+    if (saved.ok) {
+      showStatus('success', name === 'network' ? '已載入網路診斷範例。' : '已載入資安鑑識範例。');
+    }
   }
 
   function handleClick(event) {
@@ -442,10 +510,12 @@
       const list = document.getElementById('featureList');
       list.append(createFeatureRow('', list.querySelectorAll('.feature-row').length));
       renderPrompt();
+      savePersistedNewProject();
     } else if (button.matches('[data-action="remove-feature"]')) {
       button.closest('.feature-row').remove();
       renumberFeatureRows();
       renderPrompt();
+      savePersistedNewProject();
     } else if (button.id === 'btnReset') {
       resetCurrentMode({});
     } else if (button.id === 'btnCopy') {
@@ -454,6 +524,8 @@
       downloadPrompt();
     } else if (button.id === 'btnExportJson') {
       exportJson();
+    } else if (button.id === 'btnClearStorage') {
+      clearPersistedProject();
     } else if (button.id === 'btnPresetNetwork') {
       loadPreset('network');
     } else if (button.id === 'btnPresetForensics') {
@@ -462,14 +534,21 @@
   }
 
   function handleInput(event) {
-    if (event.target.matches('input, select, textarea') && event.target.id !== 'jsonImport') renderPrompt();
+    if (event.target.matches('input, select, textarea') &&
+        event.target.id !== 'jsonImport' && event.target.id !== 'saveLocally') {
+      renderPrompt();
+      if (currentMode === 'new') savePersistedNewProject();
+    }
   }
 
   function handleChange(event) {
     if (event.target.id === 'jsonImport') {
       readSelectedFile(event.target);
+    } else if (event.target.id === 'saveLocally') {
+      setPersistenceEnabled(event.target.checked);
     } else if (event.target.matches('input, select, textarea')) {
       renderPrompt();
+      if (currentMode === 'new') savePersistedNewProject();
     }
   }
 
@@ -487,6 +566,7 @@
       renderPrompt();
       initialized = true;
     }
+    restorePersistedProject();
     return global.PromptApp;
   }
 
@@ -534,7 +614,10 @@
     copyPrompt,
     downloadPrompt,
     exportJson,
-    importJsonText
+    importJsonText,
+    setPersistenceEnabled,
+    restorePersistedProject,
+    clearPersistedProject
   };
 
   function start() {
