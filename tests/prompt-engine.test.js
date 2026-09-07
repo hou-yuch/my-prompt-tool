@@ -8,6 +8,22 @@ test('rejects missing required project fields', () => {
     ['targetModel', 'toolName', 'purpose', 'features']);
 });
 
+test('validates only the required fields for the selected mode', () => {
+  const debug = PromptEngine.validateDocument({
+    mode: 'debug',
+    targetModel: 'generic',
+    formData: { toolName: '', errorDesc: '' }
+  });
+  const validDebug = PromptEngine.validateDocument({
+    mode: 'debug',
+    targetModel: 'generic',
+    formData: { toolName: 'Analyzer', errorDesc: 'Broken output' }
+  });
+
+  assertDeepEqual(debug.errors.map(error => error.field), ['toolName', 'errorDesc']);
+  assertEqual(validDebug.valid, true);
+});
+
 test('numbers only non-empty features', () => {
   assertEqual(PromptEngine.formatFeatures(['first', ' ', 'third']),
     '1. first\n2. third');

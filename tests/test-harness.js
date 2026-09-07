@@ -27,16 +27,16 @@
     }
   }
 
-  function run() {
+  async function run() {
     const results = document.getElementById('test-results');
     const summary = document.getElementById('test-summary');
     let passed = 0;
     let failed = 0;
 
-    tests.forEach(({ name, fn }) => {
+    for (const { name, fn } of tests) {
       const item = document.createElement('li');
       try {
-        fn();
+        await fn();
         passed += 1;
         item.textContent = `PASS: ${name}`;
       } catch (error) {
@@ -44,7 +44,7 @@
         item.textContent = `FAIL: ${name} — ${error.message}`;
       }
       results.appendChild(item);
-    });
+    }
 
     summary.textContent = `${passed} passed, ${failed} failed`;
   }

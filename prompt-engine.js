@@ -126,11 +126,17 @@
     if (!clean(data.toolName)) {
       errors.push({ field: 'toolName', message: '請輸入工具名稱。' });
     }
-    if (!clean(data.purpose)) {
-      errors.push({ field: 'purpose', message: '請輸入主要用途。' });
-    }
-    if (cleanFeatures(data.features).length === 0) {
-      errors.push({ field: 'features', message: '請至少輸入一項核心功能。' });
+    if (document.mode === 'debug') {
+      if (!clean(data.errorDesc)) {
+        errors.push({ field: 'errorDesc', message: '請輸入錯誤訊息或異常行為。' });
+      }
+    } else {
+      if (!clean(data.purpose)) {
+        errors.push({ field: 'purpose', message: '請輸入主要用途。' });
+      }
+      if (cleanFeatures(data.features).length === 0) {
+        errors.push({ field: 'features', message: '請至少輸入一項核心功能。' });
+      }
     }
 
     return { valid: errors.length === 0, errors };
