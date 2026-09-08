@@ -103,6 +103,25 @@
   let persistenceEnabled = false;
   let dependencies;
 
+  function isSmokeMode() {
+    return new URLSearchParams(global.location.search).get('smoke') === '1';
+  }
+
+  function createMemoryStorageAdapter() {
+    const values = {};
+    return {
+      getItem(key) {
+        return Object.prototype.hasOwnProperty.call(values, key) ? values[key] : null;
+      },
+      setItem(key, value) {
+        values[key] = String(value);
+      },
+      removeItem(key) {
+        delete values[key];
+      }
+    };
+  }
+
   function defaultDependencies(options) {
     const defaults = {
       clipboard: global.navigator && global.navigator.clipboard,
@@ -112,10 +131,14 @@
       FileReader: global.FileReader
     };
     if (!Object.prototype.hasOwnProperty.call(options, 'storage')) {
-      try {
-        defaults.storage = global.localStorage;
-      } catch (error) {
-        defaults.storage = null;
+      if (dependencies && Object.prototype.hasOwnProperty.call(dependencies, 'storage')) {
+        defaults.storage = dependencies.storage;
+      } else {
+        try {
+          defaults.storage = global.localStorage;
+        } catch (error) {
+          defaults.storage = null;
+        }
       }
     }
     return defaults;
@@ -241,11 +264,17 @@
   }
 
   function setPersistenceEnabled(enabled) {
-    setPersistenceControl(enabled === true);
-    if (!persistenceEnabled) {
-      showStatus('success', '已關閉本機保存；既有本機資料可使用清除按鈕移除。');
-      return { ok: true, enabled: false };
+    if (enabled !== true) {
+      setPersistenceControl(false);
+      const removed = global.PromptStorage.clearProject(dependencies.storage);
+      if (removed.ok) {
+        showStatus('success', '已移除本機保存資料並關閉本機保存；目前表單內容保持不變。');
+      } else {
+        showStatus('error', `已停止本次頁面的後續保存，但無法移除本機資料：${removed.error}。重新載入時可能再次恢復保存，請排除儲存空間問題後再清除。`);
+      }
+      return Object.assign({}, removed, { enabled: false });
     }
+    setPersistenceControl(true);
     const result = savePersistedNewProject();
     if (result.ok) {
       showStatus('success', '已啟用本機保存：僅保存一般新專案設定；不會保存除錯錯誤、程式碼或其他除錯內容。');
@@ -458,17 +487,23 @@
       return parsed;
     }
     const current = collectDocument();
-    applyDocument({
+    const importedDocument = {
       mode: parsed.document.mode || current.mode,
       targetModel: parsed.document.targetModel || current.targetModel,
       formData: parsed.document.formData
-    });
+    };
+    applyDocument(importedDocument);
+    let persistence = { ok: true, skipped: true };
+    if (importedDocument.mode === 'new' && persistenceEnabled) {
+      persistence = savePersistedNewProject();
+      if (!persistence.ok) return Object.assign({}, parsed, { persistence });
+    }
     if (parsed.warnings.length) {
       showStatus('warning', `JSON 已匯入；${parsed.warnings.join('；')}`);
     } else {
       showStatus('success', 'JSON 專案已匯入。');
     }
-    return parsed;
+    return Object.assign({}, parsed, { persistence });
   }
 
   function readSelectedFile(input) {
@@ -581,7 +616,7 @@
   }
 
   function loadSmokeTests() {
-    if (new URLSearchParams(global.location.search).get('smoke') !== '1') return;
+    if (!isSmokeMode()) return;
     const details = document.createElement('details');
     details.id = 'smokeResults';
     const summary = document.createElement('summary');
@@ -621,7 +656,7 @@
   };
 
   function start() {
-    initialize();
+    initialize(isSmokeMode() ? { storage: createMemoryStorageAdapter() } : {});
     loadSmokeTests();
   }
 

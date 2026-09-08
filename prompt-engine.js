@@ -81,13 +81,23 @@
     return `## 相依性與封裝\n\n執行階段第三方模組：${runtime}\n\n建置／封裝工具：${packaging}\n\n${verification}`;
   }
 
-  function buildRiskSection(formData) {
+  function buildRiskSectionBase(formData) {
     const data = formData || {};
     if (data.riskAssessment !== 'score100') {
       return `## 診斷與風險判定\n\n風險評估要求：${formatUserValue('風險評估要求', data.riskAssessment)}\n\n結論須區分「已證實」、「候選因素」與「尚未驗證」。`;
     }
 
     return `## 可追溯的 0–100 風險評分\n\n- 輸出 scoringRuleVersion。\n- 列出每項規則名稱、權重、原始值與換算後分數。\n- 每個判定附原始證據、資料來源與時間。\n- 清楚列出資料缺口、採集失敗與缺值處理規則。\n- 輸出 confidence 與理由。\n- MITRE ATT&CK 對應須附 technique ID 與版本或知識來源。\n- 所有權重總和必須恰為 100，並使最終分數可驗算。\n- 最終分數必須是 0–100 範圍內的有限數值。\n- 權重總和不等於 100、最終分數不是有限數值或超出 0–100 時，輸出「不可評分」；不得截斷、箝制或自動校正分數。\n- 關鍵資料不足或規則版本未知時，最終結果必須標示「不可評分」，不得以預設值製造近似精確分數。\n- 結論須區分「已證實」、「候選因素」與「尚未驗證」。`;
+  }
+
+  function buildRiskSection(formData) {
+    const text = buildRiskSectionBase(formData);
+    if (!formData || formData.riskAssessment !== 'score100') return text;
+    return `${text}\n- scoringRuleVersion 的規則文件必須明確定義「正常」、「注意」、「警告」、「危險」四個標示各自對應的數值區間。\n- 「不可評分」是獨立的非數值狀態，不得當成第五級，也不得對應任何數值區間。`;
+  }
+
+  function buildPromptMetadata(targetModel) {
+    return `## 產生器中繼資料\n\n- targetModel：${targetModel}\n- generatorVersion：${GENERATOR_VERSION}`;
   }
 
   function generateNewProjectPrompt(formData, profile) {
@@ -148,9 +158,13 @@
       return { ok: false, markdown: '', errors: validation.errors, warnings: [] };
     }
     const profile = MODEL_PROFILES[input.targetModel];
-    const markdown = input.mode === 'debug'
+    const body = input.mode === 'debug'
       ? generateDebugPrompt(input.formData, profile)
       : generateNewProjectPrompt(input.formData, profile);
+    const firstSection = body.indexOf('\n\n');
+    const markdown = firstSection === -1
+      ? `${body}\n\n${buildPromptMetadata(input.targetModel)}`
+      : `${body.slice(0, firstSection)}\n\n${buildPromptMetadata(input.targetModel)}\n\n${body.slice(firstSection + 2)}`;
     return { ok: true, markdown, errors: [], warnings: [] };
   }
 
@@ -167,6 +181,7 @@
     formatUntrustedBlock,
     buildDependencySection,
     buildRiskSection,
+    buildPromptMetadata,
     generateNewProjectPrompt,
     generateDebugPrompt,
     generatePrompt

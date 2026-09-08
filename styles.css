@@ -93,3 +93,25 @@ input::file-selector-button { border: 0; padding: 0.35rem; margin-right: 0.5rem;
   .mode-switch { width: 100%; }
   .mode-switch button { flex: 1 1 8rem; }
 }
+@media print {
+  :root { color-scheme: light; }
+  body { background: #fff; color: #000; }
+  .page-header, .workspace-toolbar, .form-column, .preview-header .actions,
+  .status, .preview-footer, .page-footer, .skip-link, #smokeResults {
+    display: none !important;
+  }
+  .workspace { display: block; max-width: none; padding: 0; }
+  .preview-column { position: static; border: 0; background: #fff; padding: 0; }
+  .preview-header { padding: 0 0 1rem; }
+  .preview-header h2 { color: #000; }
+  #promptPreview {
+    max-height: none;
+    min-height: 0;
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+    background: #fff;
+    color: #000;
+    white-space: pre-wrap;
+  }
+}

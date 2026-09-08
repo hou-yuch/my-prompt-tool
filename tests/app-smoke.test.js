@@ -36,6 +36,59 @@
         }
       };
     }
+
+    const realStorageValueBeforeSmoke = global.localStorage.getItem(global.PromptStorage.STORAGE_KEY);
+    const suiteStorage = createFakeStorage();
+    global.PromptApp.initialize({ storage: suiteStorage });
+
+    function isAllowedLocalScriptSource(source) {
+      if (!source || source.startsWith('//') || source.startsWith('/') ||
+          /^[a-z][a-z0-9+.-]*:/i.test(source)) return false;
+      const resolved = new URL(source, document.baseURI);
+      const baseDirectory = new URL('.', document.baseURI);
+      if (global.location.protocol === 'file:') {
+        return resolved.protocol === 'file:' && resolved.pathname.startsWith(baseDirectory.pathname);
+      }
+      return (resolved.protocol === 'http:' || resolved.protocol === 'https:') &&
+        resolved.origin === global.location.origin &&
+        resolved.pathname.startsWith(baseDirectory.pathname);
+    }
+
+    function waitForConditionWithObserver(target, predicate, onRecords, timeoutMs) {
+      return new Promise((resolve, reject) => {
+        let settled = false;
+        let timeoutId;
+        const observer = new MutationObserver(records => {
+          try {
+            if (typeof onRecords === 'function') onRecords(records);
+            if (predicate()) finish();
+          } catch (error) {
+            finish(error);
+          }
+        });
+        function finish(error) {
+          if (settled) return;
+          settled = true;
+          observer.disconnect();
+          if (timeoutId) global.clearTimeout(timeoutId);
+          if (error) reject(error);
+          else resolve();
+        }
+        try {
+          if (predicate()) {
+            finish();
+            return;
+          }
+          observer.observe(target, { childList: true, characterData: true, subtree: true });
+          timeoutId = global.setTimeout(
+            () => finish(new Error(`等待畫面更新逾時（${timeoutMs} ms）。`)),
+            timeoutMs
+          );
+        } catch (error) {
+          finish(error);
+        }
+      });
+    }
     test('every label explicitly associates with its control', () => {
       const labels = [...document.querySelectorAll('label[for]')];
       assertEqual(labels.length, document.querySelectorAll('label').length);
@@ -50,8 +103,21 @@
       });
     });
     test('scripts are local classic scripts with no inline executable code', () => {
-      assertEqual(document.querySelectorAll('script[src^="http"]').length, 0);
+      document.querySelectorAll('script[src]').forEach(script =>
+        assertEqual(isAllowedLocalScriptSource(script.getAttribute('src')), true));
+      ['//evil.example/x.js', 'https://evil.example/x.js', 'javascript:alert(1)',
+        'data:text/javascript,alert(1)', 'blob:https://example.test/id', '/root.js', '../outside.js']
+        .forEach(source => assertEqual(isAllowedLocalScriptSource(source), false));
       assertEqual(document.querySelectorAll('script:not([src]), script[type="module"]').length, 0);
+    });
+
+    test('print stylesheet exposes the generated prompt without form controls', () => {
+      const printRules = [...document.styleSheets].flatMap(sheet => [...sheet.cssRules])
+        .filter(rule => rule.type === CSSRule.MEDIA_RULE && rule.conditionText === 'print')
+        .map(rule => rule.cssText).join('\n');
+      assertEqual(printRules.includes('.form-column'), true);
+      assertEqual(printRules.includes('#promptPreview'), true);
+      assertEqual(printRules.includes('max-height: none'), true);
     });
     test('no inline event handlers exist', () => {
       assertEqual(document.querySelectorAll('[onclick],[oninput],[onchange]').length, 0);
@@ -359,6 +425,25 @@
       assertEqual(document.getElementById('statusRegion').textContent, '無法使用剪貼簿，請改用下載。');
       global.PromptApp.initialize();
     });
+    test('selected-file wait has a bounded timeout and disconnects its observer', async () => {
+      const target = document.createElement('div');
+      let observedAfterTimeout = 0;
+      let timedOut = false;
+      try {
+        await waitForConditionWithObserver(
+          target,
+          () => false,
+          records => { observedAfterTimeout += records.length; },
+          20
+        );
+      } catch (error) {
+        timedOut = error.message.includes('20 ms');
+      }
+      target.textContent = 'late mutation';
+      await new Promise(resolve => global.setTimeout(resolve, 0));
+      assertEqual(timedOut, true);
+      assertEqual(observedAfterTimeout, 0);
+    });
     test('JSON file import waits for selection and refreshes the preview once', async () => {
       const input = document.getElementById('jsonImport');
       const before = global.PromptApp.collectDocument();
@@ -366,13 +451,12 @@
       assertDeepEqual(global.PromptApp.collectDocument(), before);
 
       let previewUpdates = 0;
-      let resolvePreview;
-      const previewChanged = new Promise(resolve => { resolvePreview = resolve; });
-      const observer = new MutationObserver(records => {
-        previewUpdates += records.length;
-        if (document.getElementById('promptPreview').textContent.includes('File failure')) resolvePreview();
-      });
-      observer.observe(document.getElementById('promptPreview'), { childList: true, characterData: true, subtree: true });
+      const previewChanged = waitForConditionWithObserver(
+        document.getElementById('promptPreview'),
+        () => document.getElementById('promptPreview').textContent.includes('File failure'),
+        records => { previewUpdates += records.length; },
+        1000
+      );
       const transfer = new DataTransfer();
       transfer.items.add(new File([JSON.stringify({
         schemaVersion: 1, targetModel: 'claude', mode: 'debug',
@@ -381,7 +465,6 @@
       input.files = transfer.files;
       input.dispatchEvent(new Event('change', { bubbles: true }));
       await previewChanged;
-      observer.disconnect();
       assertEqual(global.PromptApp.collectDocument().formData.toolName, 'File Analyzer');
       assertEqual(document.getElementById('promptPreview').textContent.includes('File failure'), true);
       assertEqual(previewUpdates, 1);
@@ -618,6 +701,88 @@
       assertEqual(fake.setCalls.length, writesBeforeClear);
       assertEqual(document.getElementById('saveLocally').checked, false);
       assertEqual(clearStatus.includes('無法清除'), true);
+    });
+
+    test('turning persistence off removes consent state so reload and edits do not resume writes', () => {
+      const fake = createFakeStorage();
+      global.PromptApp.initialize({ storage: fake });
+      global.PromptApp.setPersistenceEnabled(true);
+      const writesAfterEnable = fake.setCalls.length;
+      const disabled = global.PromptApp.setPersistenceEnabled(false);
+
+      assertEqual(disabled.ok, true);
+      assertEqual(fake.value(PromptStorage.STORAGE_KEY), null);
+      assertDeepEqual(fake.removeCalls, [PromptStorage.STORAGE_KEY]);
+      global.PromptApp.initialize({ storage: fake });
+      document.getElementById('toolName').value = 'Edit after reload';
+      document.getElementById('toolName').dispatchEvent(new Event('input', { bubbles: true }));
+      assertEqual(document.getElementById('saveLocally').checked, false);
+      assertEqual(fake.setCalls.length, writesAfterEnable);
+    });
+    test('turning persistence off reports removal failure and never performs more writes in memory', () => {
+      const fake = createFakeStorage({}, { removeItem: 'remove denied' });
+      global.PromptApp.initialize({ storage: fake });
+      global.PromptApp.setPersistenceEnabled(true);
+      const writesBeforeDisable = fake.setCalls.length;
+      const failed = global.PromptApp.setPersistenceEnabled(false);
+      const failureStatus = document.getElementById('statusRegion').textContent;
+      document.getElementById('toolName').value = 'Do not write after failed removal';
+      document.getElementById('toolName').dispatchEvent(new Event('input', { bubbles: true }));
+
+      assertEqual(failed.ok, false);
+      assertEqual(document.getElementById('saveLocally').checked, false);
+      assertEqual(fake.setCalls.length, writesBeforeDisable);
+      assertEqual(failureStatus.includes('無法移除'), true);
+      assertEqual(failureStatus.includes('重新載入'), true);
+    });
+    test('new-project import saves immediately when persistence is enabled', () => {
+      const fake = createFakeStorage();
+      global.PromptApp.initialize({ storage: fake });
+      global.PromptApp.setPersistenceEnabled(true);
+      const writesBeforeImport = fake.setCalls.length;
+      const result = global.PromptApp.importJsonText(JSON.stringify({
+        schemaVersion: 1, targetModel: 'gemini', mode: 'new',
+        formData: { toolName: 'Imported Saved Tool', purpose: 'Imported purpose', features: ['Imported feature'] }
+      }));
+
+      assertEqual(result.ok, true);
+      assertEqual(fake.setCalls.length, writesBeforeImport + 1);
+      assertEqual(fake.lastJson().formData.toolName, 'Imported Saved Tool');
+    });
+    test('debug import never saves evidence while persistence is enabled', () => {
+      const fake = createFakeStorage();
+      global.PromptApp.initialize({ storage: fake });
+      global.PromptApp.setPersistenceEnabled(true);
+      const writesBeforeImport = fake.setCalls.length;
+      const result = global.PromptApp.importJsonText(JSON.stringify({
+        schemaVersion: 1, targetModel: 'claude', mode: 'debug',
+        formData: { toolName: 'Imported Debug', errorDesc: 'secret error', codeSnippet: 'secret code', attempted: 'secret attempt' }
+      }));
+
+      assertEqual(result.ok, true);
+      assertEqual(fake.setCalls.length, writesBeforeImport);
+      assertEqual(JSON.stringify(fake.lastJson()).includes('secret'), false);
+    });
+    test('failed save after new-project import preserves import, disables persistence, and reports failure', () => {
+      const fake = createFakeStorage();
+      global.PromptApp.initialize({ storage: fake });
+      global.PromptApp.setPersistenceEnabled(true);
+      fake.setItem = function (key, value) {
+        this.setCalls.push({ key, value: String(value) });
+        throw new Error('import save denied');
+      };
+      const result = global.PromptApp.importJsonText(JSON.stringify({
+        schemaVersion: 1, targetModel: 'chatgpt', mode: 'new',
+        formData: { toolName: 'Imported In Memory', purpose: 'Imported purpose', features: ['Imported feature'] }
+      }));
+
+      assertEqual(result.ok, true);
+      assertEqual(global.PromptApp.collectDocument().formData.toolName, 'Imported In Memory');
+      assertEqual(document.getElementById('saveLocally').checked, false);
+      assertEqual(document.getElementById('statusRegion').textContent.includes('無法保存'), true);
+    });
+    test('mutating smoke tests leave the real project key byte-for-byte unchanged', () => {
+      assertEqual(global.localStorage.getItem(global.PromptStorage.STORAGE_KEY), realStorageValueBeforeSmoke);
     });
     return global.TestHarness.run();
   };

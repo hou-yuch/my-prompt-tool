@@ -71,6 +71,23 @@ test('supports approved model profiles only', () => {
     ['generic', 'chatgpt', 'claude', 'gemini']);
 });
 
+test('both prompt modes identify the selected model and generator version for every profile', () => {
+  ['generic', 'chatgpt', 'claude', 'gemini'].forEach(targetModel => {
+    const formData = {
+      toolName: 'Metadata Tool',
+      purpose: 'Metadata purpose',
+      features: ['Metadata feature'],
+      errorDesc: 'Metadata failure'
+    };
+    ['new', 'debug'].forEach(mode => {
+      const result = PromptEngine.generatePrompt({ mode, targetModel, formData });
+      assertEqual(result.ok, true);
+      assertIncludes(result.markdown, `- targetModel：${targetModel}`);
+      assertIncludes(result.markdown, `- generatorVersion：${PromptEngine.GENERATOR_VERSION}`);
+    });
+  });
+});
+
 test('classifies PS2EXE as a build tool', () => {
   const text = PromptEngine.buildDependencySection({ runtimeThirdParty: 'none', packagingTool: 'ps2exe' });
   assertIncludes(text, '執行階段第三方模組：不允許');
@@ -81,6 +98,15 @@ test('requires traceable scoring and unscorable output', () => {
   const text = PromptEngine.buildRiskSection({ riskAssessment: 'score100' });
   ['scoringRuleVersion', '權重', '原始證據', '資料缺口', 'confidence', '不可評分']
     .forEach(value => assertIncludes(text, value));
+});
+
+test('requires a versioned mapping for four score labels and keeps unscorable separate', () => {
+  const text = PromptEngine.buildRiskSection({ riskAssessment: 'score100' });
+
+  ['正常', '注意', '警告', '危險'].forEach(label => assertIncludes(text, label));
+  assertIncludes(text, 'scoringRuleVersion');
+  assertIncludes(text, '數值區間');
+  assertIncludes(text, '「不可評分」是獨立的非數值狀態，不得當成第五級');
 });
 
 test('requires scoring weights to total exactly 100', () => {
