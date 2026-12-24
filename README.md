@@ -1,3 +1,11 @@
+## AI 工具開發工作台 V3.0.1
+
+- [開啟 V3.0.1 線上版](https://hou-yuch.github.io/my-prompt-tool/AI_TOOL_DEVELOPMENT_STUDIO_V3.0.1.html)
+- [下載 V3.0.1 單檔 HTML](https://github.com/hou-yuch/my-prompt-tool/raw/refs/heads/main/AI_TOOL_DEVELOPMENT_STUDIO_V3.0.1.html)
+- [開啟既有 Windows 工具 AI 提示詞產生器](https://hou-yuch.github.io/my-prompt-tool/)
+
+V3.0.1 以獨立檔案新增；既有首頁與程式檔保留。以下為既有版本的使用說明。
+
 # Windows 工具 AI 提示詞產生器 v3
 
 這是一個在瀏覽器中執行的提示詞產生器，協助整理 Windows、PowerShell 與 WinForms 新專案或除錯維護需求。它會產生 Markdown 提示詞，不會呼叫 AI API，也不會執行產出的 PowerShell。
