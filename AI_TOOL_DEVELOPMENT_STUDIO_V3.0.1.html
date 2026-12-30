@@ -247,6 +247,7 @@ footer{flex:none;background:#fff;border-top:1px solid var(--line);padding:5px 15
 #v3GateStatus{font-weight:700;overflow-wrap:anywhere}
 @media print{#developerPanel,#maintenanceSettings{display:none!important}}
 /* Beginner navigation and illustrations */
+.save-notice{margin:12px 0;padding:12px 14px;border:1px solid #adc8d0;border-left:4px solid #087c76;border-radius:8px;background:#f1f8f7;font-size:14px;line-height:1.65}.save-notice p{margin:5px 0}.save-notice[data-save-state="failed"],.save-notice[data-save-state="disabled"]{border-left-color:#9a531b;background:#fff3e0}.save-notice .actions{margin:8px 0 0}.save-notice button{font-size:13px;padding:6px 10px}
 .workspace-settings{margin-top:14px;min-width:0}.workspace-settings>summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:14px;padding:6px 0}
 @media(max-width:1000px){.studio-nav{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:210px;overflow:auto}.studio-nav #subnav{min-width:0;overflow-x:auto}.studio-nav #subnav a{flex:none}#openStudioSearch{justify-self:start;white-space:nowrap}.workspace-settings{width:100%;margin-top:0;white-space:normal}.workspace-settings .nav-box{margin-top:5px;white-space:normal}}
 .skip-main{position:fixed;top:8px;left:8px;z-index:10000;transform:translateY(-180%);padding:10px 16px;background:#fff;color:#143c50;border:3px solid #087c76;border-radius:6px}.skip-main:focus{transform:none}
@@ -499,7 +500,7 @@ AI：檢查是否以真假值判斷金額，改用明確型態和數值範圍；
 <div class="callout caution"><b>不要把這些指令丟給 AI：</b>「隨便做」、「有錯自己修到全部 PASS」、「重寫全部」、「自動執行並處理所有檔案」。應提供輸入、期望、實際輸出和操作環境；禁止為了通過測試刪除檢查或偽造數字。</div></section>
 
 <section id="quickstart" hidden="hidden"><h2>實作 1｜0→1 落地指南：把 AI 程式碼存檔、執行與 F12 排錯</h2><p class="lead">很多人照著寫好提示詞、AI 也給了一大段程式碼，結果卡在最後一步：「這段字要貼去哪裡？為什麼點兩下打不開？」可依自己的速度跟做以下步驟；還沒取得程式碼時，先看<a href="#ai">怎麼使用 AI</a>。</p>
-<div class="figure"><span class="figure-title">從 AI 回覆到你電腦上的小工具</span><div class="flow"><div class="node"><b>1. 複製程式碼</b><small>確認是完整單一 HTML</small></div><span class="arrow">→</span><div class="node active"><b>2. 記事本存 .html</b><small>所有檔案 + UTF-8</small></div><span class="arrow">→</span><div class="node"><b>3. 瀏覽器雙擊開</b><small>Edge / Chrome 離線跑</small></div><span class="arrow">→</span><div class="node warn"><b>4. 異常按 F12</b><small>貼紅字請 AI 修</small></div></div></div>
+<div class="callout"><b>先認清：你要存的是哪一個檔案？</b><p>下列三個名稱用途不同，不是三個必須下載的版本，也不是互相同步的同一份檔案。請以你實際取得的內容與完整檔名操作。</p></div><h3>檔名對照｜mytool.html、Tool.html、expense-tool.html</h3><div class="table-wrap"><table id="filenameReference"><thead><tr><th scope="col">檔名</th><th scope="col">從哪裡來／用途</th><th scope="col">你要做什麼</th></tr></thead><tbody><tr><td><code>mytool.html</code></td><td>本章記事本「另存新檔」的示例名稱；不會自動產生。</td><td>把已核對的完整 HTML 存成此名稱；也可用自己的名稱，但副檔名須是 .html。</td></tr><tr><td><code>Tool.html</code></td><td>開發精靈 Web 軌道指引及核心 MVP 提示詞使用的建議交付名稱。</td><td>等 AI 交付完整程式，核對後存檔；若實際交付其他名稱，後續開啟與測試都使用實際檔名，不必為符合示例而改名。</td></tr><tr><td><code>expense-tool.html</code></td><td>「實作 2」按「下載完整可執行 HTML」取得的支出教學示範。</td><td>在下載紀錄找此檔案後開啟；內建正常三筆範例，不帶入工作台當下輸入，也不是 AI 替你新做的專案。</td></tr></tbody></table></div><p><b>兩個示例名稱可以用來存同一份完整程式，但相同檔名不代表內容相同。</b>修改前請另存版本，不覆蓋仍要保留的檔案。重複下載可能得到 <code>expense-tool (1).html</code>，請核對實際檔名與內容。</p><p>工作台本身是 <code>AI_TOOL_DEVELOPMENT_STUDIO_V3.0.1.html</code>，不是上述支出示範或你生成的新工具。<code>AI-tool-project-V2.5-05.json</code> 是工作台表單與驗收等資料的完整備份，須回工作台「匯入 JSON」還原；它不是可執行 HTML，也不會自動包含你另存到外面的程式檔。提示詞 TXT／MD 也不是 HTML，請勿只改副檔名當作工具執行。</p><div class="figure"><span class="figure-title">從 AI 回覆到你電腦上的小工具</span><div class="flow"><div class="node"><b>1. 複製程式碼</b><small>確認是完整單一 HTML</small></div><span class="arrow">→</span><div class="node active"><b>2. 記事本存 .html</b><small>所有檔案 + UTF-8</small></div><span class="arrow">→</span><div class="node"><b>3. 瀏覽器雙擊開</b><small>Edge / Chrome 離線跑</small></div><span class="arrow">→</span><div class="node warn"><b>4. 異常按 F12</b><small>貼紅字請 AI 修</small></div></div></div>
 <div class="step"><div class="step-num">1</div><div><h3>用 Windows 記事本存成「真正的 .html 檔」（避開 .txt 地雷）</h3>
 <p>初學者常見的失敗原因之一，是未顯示副檔名而沒發現檔案被存成 <code>mytool.html.txt</code>！請務必照做這三點：</p>
 <ol><li>打開 Windows <b>記事本（Notepad）</b>，把 AI 給的完整程式碼（從 <code>&lt;!DOCTYPE html&gt;</code> 到 <code>&lt;/html&gt;</code>）全部貼上。</li>
@@ -524,8 +525,8 @@ AI：檢查是否以真假值判斷金額，改用明確型態和數值範圍；
 交通,50
 餐飲,200</textarea><div class="actions"><button id="calc">統計支出</button><button class="secondary" id="sample">載入正常範例</button><button class="secondary" id="zero">載入零值範例</button><button class="secondary" id="bad">載入錯誤範例</button><button class="secondary" id="clearExpense">清空</button></div><div id="expenseStatus" class="status" role="status" aria-live="polite">就緒；尚未計算。</div><div id="expenseResult" class="result" hidden><div class="grid"><div><div class="muted">有效筆數</div><div id="countExpense" class="kpi"></div></div><div><div class="muted">總額（元）</div><div id="totalExpense" class="kpi"></div></div></div><div class="table-wrap"><table><thead><tr><th>分類</th><th>筆數</th><th>小計（元）</th></tr></thead><tbody id="expenseRows"></tbody></table></div><button class="secondary" id="exportExpense">下載本次結果 JSON</button></div></div>
 <div id="expenseFormatHelp" class="callout"><b>貼上前先確認格式</b><p>每列格式為「分類,金額」。不接受 Excel 的 Tab 分隔、全形數字、貨幣符號、單位或千分位逗號；例如 <code>餐飲,１００</code>、<code>餐飲,NT$100</code>、<code>餐飲,100元</code>、<code>餐飲,1,200</code>，請改成 <code>餐飲,100</code> 或 <code>餐飲,1200</code>。本工具不自動清理或猜測格式。</p><p>可直接選取複製下列範例（兩筆合計 1,250 元）：</p><pre>餐飲,1200
-交通,50</pre></div><h3>常見輸入錯誤對照表</h3><div class="table-wrap"><table id="expenseInputErrors"><caption>支出整理器只接受「分類,半形非負整數」；請自行確認原意後修改。</caption><thead><tr><th scope="col">錯誤輸入</th><th scope="col">原因</th><th scope="col">正確寫法／處理</th></tr></thead><tbody><tr><td><code>餐飲[TAB]100</code>（Excel 兩欄貼上）</td><td>Tab 不是此工具的欄位分隔符；[TAB] 表示定位字元。</td><td><code>餐飲,100</code>；把兩欄之間的 Tab 改成逗號。</td></tr><tr><td><code>餐飲,１００</code></td><td>全形數字</td><td><code>餐飲,100</code>（半形數字）</td></tr><tr><td><code>餐飲,NT$100</code></td><td>包含貨幣符號</td><td><code>餐飲,100</code></td></tr><tr><td><code>餐飲,100元</code></td><td>包含單位文字</td><td><code>餐飲,100</code></td></tr><tr><td><code>餐飲,1,200</code></td><td>千分位逗號被當成額外欄位</td><td><code>餐飲,1200</code></td></tr><tr><td><code>餐飲,</code>／<code>,100</code></td><td>缺金額或分類</td><td>補齊真實要輸入的值；不以 0 代替未知金額。</td></tr><tr><td><code>餐飲,-5</code>／<code>餐飲,1.5</code></td><td>不接受負數與小數</td><td>先確認需求；退款或小數金額需另行設計，不能刪符號或四捨五入後冒充原值。</td></tr><tr><td><code>餐飲,1000001</code></td><td>超過單筆上限 1000000</td><td>核對來源；不要任意改小數字或拆筆來通過檢查。</td></tr></tbody></table></div><p>有效零值 <code>餐飲,0</code> 與全形逗號 <code>餐飲，100</code> 都可接受。任一列錯誤時整次拒絕，不顯示部分或舊總額；工具不自動轉換格式。</p><p class="caption">所有計算在瀏覽器本機執行，不讀取銀行、不儲存資料、不連網。只有按下載才產生檔案。實例上限 500 筆，每筆 1,000,000 元；最大總額 500,000,000 元，可安全使用 JavaScript 整數計算。</p>
-<p>取得 AI 程式碼後如何存檔、下載後去哪找？請看<a href="#quickstart">存檔與下載位置圖解</a>；不知道如何提問時看<a href="#ai">怎麼使用 AI</a>。</p><h3>操作 2　核心先行：可抽離的 JavaScript</h3><p>以下是上方工具實際呼叫的核心函式。GUI 只負責取得文字、呼叫函式、顯示結果；可將函式複製至另一個 HTML 或 JavaScript 測試環境。</p><pre id="coreCode"></pre><div class="actions"><button id="downloadHtml">下載完整可執行 HTML（推薦新手）</button><button id="copyCore" class="secondary">複製核心程式</button><button id="downloadCore" class="secondary">下載核心 JS（僅供編輯器檢視）</button></div><p id="coreStatus" class="status" role="status">提示：想在自己電腦點兩下打開使用，請按「下載完整可執行 HTML」。純 .js 檔在 Windows 直接雙擊會觸發舊版腳本錯誤，請改用記事本檢視。</p>
+交通,50</pre></div><h3>常見輸入錯誤對照表</h3><div class="table-wrap"><table id="expenseInputErrors"><caption>支出整理器只接受「分類,半形非負整數」；請自行確認原意後修改。</caption><thead><tr><th scope="col">錯誤輸入</th><th scope="col">原因</th><th scope="col">正確寫法／處理</th></tr></thead><tbody><tr><td><code>餐飲[TAB]100</code>（Excel 兩欄貼上）</td><td>Tab 不是此工具的欄位分隔符；[TAB] 表示定位字元。</td><td><code>餐飲,100</code>；把兩欄之間的 Tab 改成逗號。</td></tr><tr><td><code>餐飲,１００</code></td><td>全形數字</td><td><code>餐飲,100</code>（半形數字）</td></tr><tr><td><code>餐飲,NT$100</code></td><td>包含貨幣符號</td><td><code>餐飲,100</code></td></tr><tr><td><code>餐飲,100元</code></td><td>包含單位文字</td><td><code>餐飲,100</code></td></tr><tr><td><code>餐飲,1,200</code></td><td>千分位逗號被當成額外欄位</td><td><code>餐飲,1200</code></td></tr><tr><td><code>餐飲,</code>／<code>,100</code></td><td>缺金額或分類</td><td>補齊真實要輸入的值；不以 0 代替未知金額。</td></tr><tr><td><code>餐飲,-5</code>／<code>餐飲,1.5</code></td><td>不接受負數與小數</td><td>先確認需求；退款或小數金額需另行設計，不能刪符號或四捨五入後冒充原值。</td></tr><tr><td><code>餐飲,1000001</code></td><td>超過單筆上限 1000000</td><td>核對來源；不要任意改小數字或拆筆來通過檢查。</td></tr></tbody></table></div><p>有效零值 <code>餐飲,0</code> 與全形逗號 <code>餐飲，100</code> 都可接受。任一列錯誤時整次拒絕，不顯示部分或舊總額；工具不自動轉換格式。</p><p class="caption">示範核心在瀏覽器本機計算，不讀取銀行或連網；工作台是否將支出輸入寫入草稿，依目前保存範圍決定（只有第 4 級完整專案會包含支出）。下載的獨立支出示範不保存資料。只有按下載才產生檔案。實例上限 500 筆，每筆 1,000,000 元；最大總額 500,000,000 元，可安全使用 JavaScript 整數計算。</p>
+<p>取得 AI 程式碼後如何存檔、下載後去哪找？請看<a href="#quickstart">存檔與下載位置圖解</a>；不知道如何提問時看<a href="#ai">怎麼使用 AI</a>。</p><h3>操作 2　核心先行：可抽離的 JavaScript</h3><p>以下是上方工具實際呼叫的核心函式。GUI 只負責取得文字、呼叫函式、顯示結果；可將函式複製至另一個 HTML 或 JavaScript 測試環境。</p><pre id="coreCode"></pre><div class="actions"><button id="downloadHtml">下載完整可執行 HTML（推薦新手）</button><button id="copyCore" class="secondary">複製核心程式</button><button id="downloadCore" class="secondary">下載核心 JS（僅供編輯器檢視）</button></div><p class="caption">此下載按鈕產生 <code>expense-tool.html</code>；<code>mytool.html</code> 是另存教學示例，<code>Tool.html</code> 是精靈建議名稱。需要時查看<a href="#quickstart">檔名對照與存檔圖解</a>。</p><p id="coreStatus" class="status" role="status">提示：想在自己電腦點兩下打開使用，請按「下載完整可執行 HTML」。純 .js 檔在 Windows 直接雙擊會觸發舊版腳本錯誤，請改用記事本檢視。</p>
 <h3>操作 3　用固定測試取代目測</h3><div class="table-wrap"><table><thead><tr><th>案例</th><th>輸入</th><th>預期</th></tr></thead><tbody><tr><td>T01 正常</td><td>餐飲,100；交通,50；餐飲,200（三列）</td><td>3 筆／350 元</td></tr><tr><td>T02 有效零</td><td>餐飲,0</td><td>1 筆／0 元</td></tr><tr><td>T03 格式錯誤</td><td>交通,abc</td><td>拒絕；指出第 1 行</td></tr><tr><td>T04 負值</td><td>餐飲,-5</td><td>拒絕，不輸出總額</td></tr><tr><td>T05 空輸入</td><td>空白</td><td>拒絕；提示至少一筆</td></tr><tr><td>T06 混合有效與無效</td><td>餐飲,100；交通,abc（兩列）</td><td>整次拒絕，不顯示舊的或部分總額</td></tr><tr><td>T07 邊界</td><td>500 筆上限，金額 1,000,000</td><td>500,000,000；501 筆拒絕</td></tr><tr><td>T08 全形逗號相容</td><td>餐飲，100（全形逗號）</td><td>1 筆／100 元；混合多個分隔符拒絕</td></tr><tr><td>T09 空白欄位</td><td>餐飲,　；　,100</td><td>拒絕並指出錯誤行號，不能視為零。</td></tr></tbody></table></div><button id="runTests">執行內建核心自我測試</button><pre id="testResult" role="status">尚未執行。</pre>
 <h3>操作 4　自行改造</h3><ol><li>新增「日期」欄位之前，先更新需求卡、輸入格式與原格式相容政策。</li><li>指定 AI 只新增按日期彙總；保留分類統計與所有原測試。</li><li>新增合法日期、無效日期、跨月份、空值測試。</li><li>等全部通過，才標記新版本。若沒通過，回復到目前版本。</li></ol><div class="callout">延伸應用：改做教材繳交筆數、物品盤點數量、讀書時間統計等，只需要改輸入契約、分類及單位，不需要重學一套開發流程。</div></section>
 <section id="rescue" hidden="hidden"><h2>實作 3｜AI 協作翻車急救卡（複製即用提示詞）</h2><p class="lead">用 AI 做工具一定會遇到卡關。這 5 張急救卡整理了初學者最常碰到的 5 種翻車現場，直接按「複製急救詞」，填上你的狀況貼給 AI 就能立刻止血！</p>
@@ -2775,7 +2776,7 @@ const Wizard=(()=>{
  function guide(c){
   const t=c.technology;if(!t.track)return '請先確認 W03 技術契約。';
   if(t.track==='ps')return technologyText(t)+'\n\n1. 人工核對 AI 程式：不提權、不更改執行政策、無未知外部下載／相依性；檢查資料及檔案讀寫。\n2. 以純文字編輯器儲存 Tool.ps1（確認不是 .ps1.txt）。'+(t.runtime==='ps7'?'PS 7 可採 UTF-8 無 BOM。':'Windows PowerShell 5.1 中文原始碼採 UTF-8 有 BOM；若兩版本均需驗證，分別執行。')+'\n3. 開啟指定 PowerShell，切換至檔案資料夾，使用一般權限執行 .\\Tool.ps1。若執行政策阻擋，停止並請授權管理者確認，不繞過。執行版本、-File 與下載檔阻擋處理，請見「專業工作台」的「PowerShell 執行小卡」。'+(t.packaging==='bat'?'\n4. BAT 包裝先審查引號、PS1 相對路徑與錯誤碼；勿使用 -ExecutionPolicy Bypass，再依授權雙擊啟動。':'')+(t.form==='winforms'?'\n補測 WinForms 視窗、DPI、縮放、按鈕及取消。':'\n補測 CLI 輸入、輸出及錯誤訊息。')+'\n實測時保留錯誤文字與可重現輸入。';
-  return technologyText(t)+'\n\n1. 審查 AI 產出 HTML/CSS/JS；不含外部 CDN、未授權連線或未知程式。\n2. 使用純文字編輯器存成 Tool.html（UTF-8 無 BOM，確認不是 .html.txt）。\n3. 以本機 Edge／Chrome 開啟 file:// 頁面，不需伺服器或登入。\n4. 以 F12 → Console 查紅字；若有連線要求，先核對是否違反契約。測試空值、已知結果、窄視窗及縮放；記錄實際結果。';
+  return technologyText(t)+'\n\n1. 審查 AI 產出 HTML/CSS/JS；不含外部 CDN、未授權連線或未知程式。\n2. Tool.html 是精靈建議名稱；以純文字編輯器將已核對的完整 HTML 存檔（UTF-8 無 BOM，確認不是 .html.txt）。若 AI 交付其他檔名，請以實際名稱開啟與測試；mytool.html 是另存教學示例，expense-tool.html 則是下載的支出示範，三者不會同步。\n3. 以本機 Edge／Chrome 開啟 file:// 頁面，不需伺服器或登入。\n4. 以 F12 → Console 查紅字；若有連線要求，先核對是否違反契約。測試空值、已知結果、窄視窗及縮放；記錄實際結果。';
  }
  function updateActual(k,v){
   if(typeof v!=='string'||v.length>20000||state.collaboration[k]===v)return;
@@ -5076,7 +5077,7 @@ el('resetManual241').onclick=()=>{if(confirm('重設本版 14 項人工驗收及
 el('exportManual241').onclick=()=>download('V2.4.1_MANUAL_VALIDATION.txt','AI 工具開發工作台 V2.4.1 — 人工驗收\n'+manualSpec.map(([id,t])=>id+' '+el('status_'+id).value+'\n'+t+'\n證據：'+(el('evidence_'+id).value||'未提供')+'\n').join('\n'));
 el('v22Export').onclick=()=>download('V2.2-manual-validation.txt',lists.v22Checks.map(x=>x.parentElement.textContent.trim()+' : '+(x.checked?'PASS（人工確認）':'PENDING')).join('\n'));
 el('releaseNotes').innerHTML='<div class="table-wrap"><table><thead><tr><th>優先級</th><th>版次修正紀錄</th></tr></thead><tbody><tr><td>P0</td><td>四套專案隔離、軌道契約檢核及阻擋矛盾輸出；進度／選單／通用需求卡／完整草稿分級、例外保護、舊格式明確遷移。</td></tr><tr><td>P1</td><td>完整與需求卡 JSON 備份、測驗即時同步、範例及重設隔離、明確帶入軌道、半／全形逗號、獨立工具清除舊輸出、完整／章節／提示詞列印；復原 V2.2 32 項驗收與 GUI 契約。</td></tr><tr><td>P2</td><td>開發選型指南、四套狀態結構圖、初學者／工程分流，修正編碼、GUI、RBAC、XSS 與建置／執行期依賴觀念。</td></tr></tbody></table></div><h4>開發端實測紀錄</h4><pre id="buildValidation">2026-12-16 V2.4.1 歷史開發端驗證（非 V2.5-02 實測；與 T001～T014 人工驗收分開）\nPASS：UTF-8 無 BOM、HTML 解析／ID／Label 靜態檢查；V2.4 全部既有 ID 保留。\nPASS：三段 JavaScript 語法檢查；獨立 HTML JavaScript 語法檢查。\nPASS：核心函式 C01～C14（14/14）、支出 T01～T09（9/9）。\nPASS：Node.js 模擬 DOM 回歸 M01～M15（15/15）：四套狀態、17 頁、4 種專業與 5 種通用範例、契約阻擋、JSON 往返、V2.2 遷移、草稿分級、支出、測驗、列印結構、驗收表。\nPASS：額外模擬測試：軌道文字衝突、權限衝突、儲存失敗降級、損毀草稿、停用設定、獨立 HTML 變更時清除結果、V2.4 僅遷移活動專案。\nPENDING：實際 Windows Edge／Chrome file:// 執行、剪貼簿及下載權限、真實 localStorage、中文 IME、鍵盤操作、列印紙面排版、縮放及 RWD；完整人工回歸。\n原因：開發端 Chromium 可執行檔缺失；雲端瀏覽器不允許 file://。模擬測試不是實際瀏覽器測試。</pre><p>限制：舊 V2.4／2.3 共用欄位無法追溯原始所有權；只可由使用者確認遷移當時活動的軌道／模式。備份及瀏覽器暫存皆非加密。自由文字的所有語義衝突仍須人工審查；契約器不驗證實際外部工具版本。</p>';
-const status=t=>el('draftStatus').textContent=t;
+const status=t=>{el('draftStatus').textContent=t;updateSaveNotices();};
 const schema='AI_TOOL_STUDIO_PROJECT',version='2.5-05';
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x);
 function exact(o,ids,label){if(!obj(o)||Object.keys(o).length!==ids.length||ids.some(id=>!Object.hasOwn(o,id)))throw Error(label+' 欄位不符');}
@@ -5194,6 +5195,29 @@ function migrateLegacy(p){
 }
 const policyIds=['progress','options','general','full'];
 let autoSave=true,level='progress',saveTimer=null,suppress=false,lastSavedFull=null,checkpoint=null,storageOK=true;
+let lastSavedDraftRaw=null,lastDraftWriteTime='';
+const saveNoticeScope={progress:'閱讀／精靈步驟與操作設定；不含需求文字、程式碼、實測、支出與答案。',options:'進度、技術選單與精靈類別；不含精靈或專業工作台的自由文字、實測、支出與答案。',general:'通用需求卡（含文字）、技術選單與進度；不含精靈文字、專業文字、實測、支出與答案。',full:'完整專案 JSON 可備份的精靈、通用卡、四套專業工作區、支出及驗收／測驗資料；未加密。'};
+function updateSaveNotices(){
+ const state=!storageOK?'failed':!autoSave?'disabled':saveTimer?'pending':lastSavedDraftRaw?'saved':'initial';
+ for(const node of document.querySelectorAll('[data-save-page]')){
+  const page=node.dataset.savePage,covered=level==='full'||level==='general'&&page==='prompt';
+  const names={wizard:'本頁精靈需求、功能與測試／除錯內容',prompt:'本頁通用需求卡文字',enterprise:'本頁專業工作台文字、程式碼與除錯內容',workshop:'本頁支出輸入'};
+  const title=state==='failed'?'本次草稿寫入／讀取有問題，不能確認畫面已保存':state==='disabled'?'自動暫存已停用；畫面資料仍在，不代表已保存':state==='pending'?'變更正在等待寫入本機草稿':state==='initial'?'尚未確認本機草稿寫入':(covered?'本頁資料已寫入本機草稿':page==='workshop'?'草稿已寫入；本頁支出未保存':'草稿已寫入；本頁文字未保存')+(lastDraftWriteTime?'（'+lastDraftWriteTime+'）':'／已從本機草稿還原');
+  node.dataset.saveState=state;node.querySelector('[data-save-title]').textContent=title;
+  node.querySelector('[data-save-page-note]').textContent=(state==='saved'&&covered?names[page]+'已包含在目前本機草稿。':!covered?names[page]+'不在目前暫存範圍；重新整理後不會由這份草稿還原。':names[page]+'仍在畫面；本次變更尚未確認寫入，請先不要當成已保存。');
+  node.querySelector('[data-save-scope]').textContent=(state==='saved'?'本機草稿已寫入範圍：':'目前選定範圍（不代表已寫入）：')+saveNoticeScope[level];
+ }
+}
+function createSaveNotices(){
+ for(const page of ['wizard','prompt','enterprise','workshop']){
+  const node=document.createElement('aside');node.className='save-notice screen-only';node.id='saveNotice_'+page;node.dataset.savePage=page;
+  node.innerHTML='<strong data-save-title role="status" aria-live="polite"></strong><p data-save-page-note></p><details><summary>查看目前保存範圍與備份方式</summary><p data-save-scope></p><p>畫面保留、本機草稿與下載備份是三件事。草稿只在目前瀏覽器／網站內，不是雲端備份；搜尋、閱讀捲動位置與本次手動「讀完」勾選不在草稿內。取消暫存或清除草稿不會清除畫面；寫入失敗時舊草稿可能仍在。僅保存步驟不代表填寫內容可還原；必要文字未保存時，精靈會回到最早待補步驟。</p><p>下載備份後，請在瀏覽器下載紀錄確認完成。完整 JSON 保留工作台資料；通用需求卡 JSON 不包含精靈與四套專業專案；外部 HTML／PS1 程式檔請另外保管。備份未加密，匯出前核對敏感資訊。</p></details><div class="actions"><button type="button" class="secondary" data-open-save-settings>查看保存設定</button><button type="button" class="secondary" data-export-save-backup>匯出完整專案 JSON</button></div>';
+  const target=el(page);target.insertBefore(node,target.children[1]||null);
+  node.querySelector('[data-open-save-settings]').onclick=()=>{el('workspaceSettings').open=true;el('dataSettings').open=true;(el('draftLevel').disabled?el('toggleAutoSave'):el('draftLevel')).focus();el('dataSettings').scrollIntoView({block:'nearest'});};
+  node.querySelector('[data-export-save-backup]').onclick=()=>el('projectExport').click();
+ }
+ updateSaveNotices();
+}
 function optionsSnapshot(p){
  const o={track:p.enterprise.track,mode:p.enterprise.mode,projects:{}};
  for(const [k,data] of Object.entries(p.enterprise.projects))o.projects[k]=Object.fromEntries(Object.entries(data.fields).filter(([id])=>el(id).tagName==='SELECT'));
@@ -5235,17 +5259,17 @@ function saveDraftNow(){
  try{
   const p=capture();if(level==='full')validateProject(p);else {validateProgress(p.progress);if(level==='general')E.validateValues(p.general,generalIds,'通用需求卡');}
   const raw=JSON.stringify(draftSnapshot(level,p));if(new Blob([raw]).size>STORAGE_MAX)throw Error('草稿超過 5 MB');
-  localStorage.setItem(DRAFT_KEY,raw);storageOK=true;
+  localStorage.setItem(DRAFT_KEY,raw);storageOK=true;lastSavedDraftRaw=raw;lastDraftWriteTime=new Date().toLocaleTimeString('zh-TW');
   lastSavedFull=level==='full'?JSON.stringify(p):null;
   status('已暫存：'+({progress:'僅進度／設定',options:'進度＋技術選單（無自由文字）',general:'通用需求卡＋選單（未加密，不含進階文字）',full:'完整專案（未加密）'}[level])+'。');
   return true;
  }catch(e){storageOK=false;lastSavedFull=null;status('暫存失敗：'+e.message+'。畫面資料仍在，請手動匯出。');return false;}
 }
-function schedule(){if(suppress||!autoSave)return;clearTimeout(saveTimer);saveTimer=setTimeout(saveDraftNow,300);}
+function schedule(){if(suppress)return;if(!autoSave){updateSaveNotices();return;}clearTimeout(saveTimer);saveTimer=setTimeout(saveDraftNow,300);updateSaveNotices();}
 function setPolicy(enabled,next,allVersions=false){
  clearTimeout(saveTimer);saveTimer=null;
  // Wipe older full snapshots before any downgrade, disable, or newly selected scope.
- const removed=safeRemove(allVersions?[DRAFT_KEY,...legacyKeys]:[DRAFT_KEY]);lastSavedFull=null;
+ const removed=safeRemove(allVersions?[DRAFT_KEY,...legacyKeys]:[DRAFT_KEY]);lastSavedFull=null;if(removed){lastSavedDraftRaw=null;lastDraftWriteTime='';}
  autoSave=enabled;level=next;el('toggleAutoSave').checked=enabled;el('draftLevel').value=next;
  el('draftLevel').disabled=!enabled;
  if(!removed){storageOK=false;status('無法確認舊草稿已清除，請到瀏覽器清除網站資料；自動暫存已停用。');autoSave=false;el('toggleAutoSave').checked=false;el('draftLevel').disabled=true;return;}
@@ -5265,7 +5289,7 @@ function restoreDraft(){
   }
   if(d.project)applyProject(d.project);else applyProgress(d.progress);
   if(d.level!=='full')Wizard.apply(d.project?d.project.wizard:d.wizard,{partialStep:d.wizardPartialStep});
-  level=d.level;el('draftLevel').value=level;status('已還原 '+({progress:'閱讀進度與設定',options:'技術選單',general:'通用需求卡與技術選單',full:'完整草稿'}[level])+'；核對內容後再使用。');
+  level=d.level;lastSavedDraftRaw=raw;lastDraftWriteTime='';el('draftLevel').value=level;status('已還原 '+({progress:'閱讀進度與設定',options:'技術選單',general:'通用需求卡與技術選單',full:'完整草稿'}[level])+'；核對內容後再使用。');
  }catch(e){
   storageOK=false;autoSave=false;el('toggleAutoSave').checked=false;el('draftLevel').disabled=true;
   status('無法還原草稿：'+e.message+'。未套用損毀資料；可手動清除後重開暫存。');
@@ -5352,7 +5376,7 @@ window.addEventListener('beforeunload',e=>{
 });
 window.studioProject={capture,validateProject,applyProject,migrateLegacy,draftSnapshot,decodeDraft,schedule,saveDraftNow,importFile,policy:()=>({autoSave,level}),setPolicy};
 document.querySelectorAll('input[type=text],textarea').forEach(n=>n.setAttribute('autocomplete','off'));
- setProMode(false,false);refreshWin('new');refreshWin('debug');restoreDraft();onLocation();checkpoint=fingerprint();
+ createSaveNotices();setProMode(false,false);refreshWin('new');refreshWin('debug');restoreDraft();onLocation();checkpoint=fingerprint();updateSaveNotices();
 
 let printKind='chapter';
 const printTitle={chapter:'目前章節／頁面',all:'完整教材',prompt:'目前提示詞',wizardDebug:'精靈除錯提示詞',wizardAcceptance:'精靈人工驗收紀錄',courseWorksheet:'學員工作單',courseRubric:'教師人工評量與指引'};
@@ -5549,7 +5573,7 @@ window.studioRelease=V3Release;
  const home=get('home');home.querySelector('.home-paths').after(search);
  const navSearch=document.createElement('button');navSearch.type='button';navSearch.className='secondary screen-only';navSearch.id='openStudioSearch';navSearch.textContent='搜尋教材／操作';get('subnav').before(navSearch);
  navSearch.onclick=()=>{window.studioNavigate('home');get('studioSearch').focus();};
- const keywords={ai:'怎麼使用 AI 新對話 聊天 貼提示詞 隱私 不要貼 截斷 分段 分段輸出 複製 複製失敗 無法複製 剪貼簿',quickstart:'存檔 另存新檔 另存 記事本 UTF-8 UTF8 編碼 亂碼 副檔名 F12 Console 主控台 排錯 下載 下載位置 下載資料夾 找不到下載 檔案在哪裡 資料夾 Ctrl J Downloads',workshop:'支出 10 分鐘 跟做 金額 格式 Tab 常見輸入錯誤 半形數字 全形數字 千分位 貨幣符號 NT$ 100元 輸入格式',enterprise:'PowerShell 執行 ps1 執行政策',glossary:'契約 IPO PENDING ERROR WARNING 名詞 白話',wizard:'需求 精靈 技術 設定 輸入 處理 結果 除錯協作 待驗證 已通過 未通過 不適用'};
+ const keywords={ai:'怎麼使用 AI 新對話 聊天 貼提示詞 隱私 不要貼 截斷 分段 分段輸出 複製 複製失敗 無法複製 剪貼簿',quickstart:'檔名對照 mytool.html Tool.html expense-tool.html JSON備份 存檔 另存新檔 另存 記事本 UTF-8 UTF8 編碼 亂碼 副檔名 F12 Console 主控台 排錯 下載 下載位置 下載資料夾 找不到下載 檔案在哪裡 資料夾 Ctrl J Downloads',workshop:'支出 10 分鐘 跟做 金額 格式 Tab 常見輸入錯誤 半形數字 全形數字 千分位 貨幣符號 NT$ 100元 輸入格式',enterprise:'PowerShell 執行 ps1 執行政策',glossary:'契約 IPO PENDING ERROR WARNING 名詞 白話',wizard:'保存提醒 已保存 未保存 草稿 自動暫存 完整專案 JSON 需求 精靈 技術 設定 輸入 處理 結果 除錯協作 待驗證 已通過 未通過 不適用'};
  const index=[...stage.children].filter(n=>n.tagName==='SECTION').map(page=>({id:page.id,title:page.querySelector('h2')?.textContent||page.id,text:[...page.querySelectorAll('h2,h3,h4,figcaption,.figure-title')].filter(n=>!n.closest('#developerPanel')).map(n=>n.textContent).join(' ')+' '+(keywords[page.id]||'')}));
  const input=get('studioSearch'), results=get('studioSearchResults');
  function searchNow(){const q=input.value.trim().normalize('NFKC').toLocaleLowerCase();results.replaceChildren();if(!q){get('studioSearchStatus').textContent='';return;}const terms=q.split(/\s+/);const found=index.filter(x=>(x.id!=='enterprise'||get('toggleProMode').checked)&&terms.every(t=>x.text.normalize('NFKC').toLocaleLowerCase().includes(t))).slice(0,21);get('studioSearchStatus').textContent=found.length?'找到 '+found.length+' 個章節。':'找不到章節，請試較短關鍵字，例如「存檔」。';for(const item of found){const a=document.createElement('a');a.href='#'+item.id;a.textContent=item.title;a.onclick=e=>{e.preventDefault();e.stopPropagation();window.studioNavigate(item.id);stage.focus();};results.append(a);}}
