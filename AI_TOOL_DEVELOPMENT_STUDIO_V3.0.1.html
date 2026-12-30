@@ -247,7 +247,7 @@ footer{flex:none;background:#fff;border-top:1px solid var(--line);padding:5px 15
 #v3GateStatus{font-weight:700;overflow-wrap:anywhere}
 @media print{#developerPanel,#maintenanceSettings{display:none!important}}
 /* Beginner navigation and illustrations */
-.save-notice{margin:12px 0;padding:12px 14px;border:1px solid #adc8d0;border-left:4px solid #087c76;border-radius:8px;background:#f1f8f7;font-size:14px;line-height:1.65}.save-notice p{margin:5px 0}.save-notice[data-save-state="failed"],.save-notice[data-save-state="disabled"]{border-left-color:#9a531b;background:#fff3e0}.save-notice .actions{margin:8px 0 0}.save-notice button{font-size:13px;padding:6px 10px}
+.save-notice{margin:12px 0;padding:12px 14px;border:1px solid #adc8d0;border-left:4px solid #087c76;border-radius:8px;background:#f1f8f7;font-size:14px;line-height:1.65}.save-notice p{margin:5px 0}.save-notice[data-save-state="failed"],.save-notice[data-save-state="disabled"],.save-notice[data-save-state="conflict"],.save-notice[data-save-state="readonly"],.save-notice[data-save-state="deferred"],.save-notice[data-save-state="unavailable"]{border-left-color:#9a531b;background:#fff3e0}.save-notice .actions{margin:8px 0 0}.save-notice button{font-size:13px;padding:6px 10px}
 .workspace-settings{margin-top:14px;min-width:0}.workspace-settings>summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:14px;padding:6px 0}
 @media(max-width:1000px){.studio-nav{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:210px;overflow:auto}.studio-nav #subnav{min-width:0;overflow-x:auto}.studio-nav #subnav a{flex:none}#openStudioSearch{justify-self:start;white-space:nowrap}.workspace-settings{width:100%;margin-top:0;white-space:normal}.workspace-settings .nav-box{margin-top:5px;white-space:normal}}
 .skip-main{position:fixed;top:8px;left:8px;z-index:10000;transform:translateY(-180%);padding:10px 16px;background:#fff;color:#143c50;border:3px solid #087c76;border-radius:6px}.skip-main:focus{transform:none}
@@ -261,7 +261,7 @@ footer{flex:none;background:#fff;border-top:1px solid var(--line);padding:5px 15
 <body>
 <a class="skip-main screen-only" id="skipMain" href="#stageContent">跳到主要內容</a>
 <header class="studio-header"><div class="brand"><div class="brand-icon" aria-hidden="true">AI</div><div><h1>AI 工具開發工作台</h1><span>初學者友善 × Windows／Web 雙軌專業版 · V3.0.1</span></div></div><nav class="mode-menu" aria-label="主要模式"><a href="#home" data-mode="home">總覽</a><a href="#model" data-mode="learn">教材學習</a><a href="#quickstart" data-mode="practice">實作演練</a><a href="#wizard" data-mode="wizard">開發精靈</a><a href="#prompt" data-mode="general">通用提示詞</a><a href="#quality" data-mode="verify">測試與驗收</a><a href="#enterprise" id="proMenu" data-mode="windows" hidden>專業工作台（PS／Web）</a></nav><div class="print-controls"><button id="print" class="secondary print-page">列印本章／目前頁</button><button id="printAll" class="secondary print-page">完整教材</button><button id="printPrompt" class="secondary print-page" hidden>列印提示詞</button></div></header><div class="shell"><nav class="nav studio-nav" aria-label="目前模式的頁面"><strong id="modeTitle">總覽</strong><div id="subnav"><a href="#home" data-group="home">工作台首頁</a><a href="#model" data-group="learn">第 1 章｜通用開發模型</a><a href="#problem" data-group="learn">第 2 章｜問題與需求</a><a href="#choice" data-group="learn">第 3 章｜技術選擇</a><a href="#architecture" data-group="learn">第 4 章｜六層架構</a><a href="#process" data-group="learn">第 5 章｜八階段流程</a><a href="#ai" data-group="learn">第 6 章｜AI 協作</a><a href="#cases" data-group="learn">第 7 章｜跨領域案例</a><a href="#vibe" data-group="learn">第 8 章｜Vibe Coding 比較</a><a href="#glossary" data-group="learn">第 9 章｜名詞白話翻譯表</a><a href="#quickstart" data-group="practice">實作 1｜0→1 存檔與排錯</a><a href="#workshop" data-group="practice">實作 2｜支出工具實作</a><a href="#rescue" data-group="practice">實作 3｜AI 翻車急救卡</a><a href="#caseLibrary" data-group="practice">實作 4｜實戰案例庫</a><a href="#course" data-group="practice">實作 5｜教育訓練與工作單</a><a href="#wizard" data-group="wizard">初學者開發精靈</a><a href="#prompt" data-group="general">通用提示詞工作台</a><a href="#quality" data-group="verify">品質 1｜測試、除錯與發布</a><a href="#class" data-group="verify">品質 2｜教學與發布驗收</a><a href="#quiz" data-group="verify">品質 3｜觀念隨堂檢核</a><a href="#enterprise" data-group="windows" hidden>專業工作台（PS／Web）</a></div><div id="learnProgressBox" class="learn-progress" hidden><span id="learnProgressText">學習進度：0 / 9 章</span><progress id="learnProgressBar" max="9" value="0"></progress></div>
-<details class="workspace-settings" id="workspaceSettings" open><summary>工作台設定與備份（選用）</summary><div class="nav-box">
+<div id="draftAccessIndicator" class="screen-only caption" hidden><p id="draftAccessText" role="status"></p><button type="button" id="openDraftAccessDetails" class="secondary nav-mini-btn">查看草稿狀態／備份</button></div><details class="workspace-settings" id="workspaceSettings" open><summary>工作台設定與備份（選用）</summary><div class="nav-box">
   <label class="nav-toggle" title="勾選後顯示頂部專業選單、首頁進階入口及通用需求卡帶入按鈕；取消只隱藏工作台，不清除專案資料。"><input type="checkbox" id="toggleProMode" aria-controls="proMenu proDrawer winSend">顯示專業工作台（PS／Web）</label>
   <details id="maintenanceSettings"><summary>進階維護（選用）</summary>
 <label class="nav-toggle" title="僅顯示工作台本身的版本測試與歷史驗收；每次重新開啟預設關閉。"><input type="checkbox" id="toggleDeveloperMode" aria-controls="developerPanel openDeveloperTools">顯示開發者驗證</label>
@@ -500,7 +500,7 @@ AI：檢查是否以真假值判斷金額，改用明確型態和數值範圍；
 <div class="callout caution"><b>不要把這些指令丟給 AI：</b>「隨便做」、「有錯自己修到全部 PASS」、「重寫全部」、「自動執行並處理所有檔案」。應提供輸入、期望、實際輸出和操作環境；禁止為了通過測試刪除檢查或偽造數字。</div></section>
 
 <section id="quickstart" hidden="hidden"><h2>實作 1｜0→1 落地指南：把 AI 程式碼存檔、執行與 F12 排錯</h2><p class="lead">很多人照著寫好提示詞、AI 也給了一大段程式碼，結果卡在最後一步：「這段字要貼去哪裡？為什麼點兩下打不開？」可依自己的速度跟做以下步驟；還沒取得程式碼時，先看<a href="#ai">怎麼使用 AI</a>。</p>
-<div class="callout"><b>先認清：你要存的是哪一個檔案？</b><p>下列三個名稱用途不同，不是三個必須下載的版本，也不是互相同步的同一份檔案。請以你實際取得的內容與完整檔名操作。</p></div><h3>檔名對照｜mytool.html、Tool.html、expense-tool.html</h3><div class="table-wrap"><table id="filenameReference"><thead><tr><th scope="col">檔名</th><th scope="col">從哪裡來／用途</th><th scope="col">你要做什麼</th></tr></thead><tbody><tr><td><code>mytool.html</code></td><td>本章記事本「另存新檔」的示例名稱；不會自動產生。</td><td>把已核對的完整 HTML 存成此名稱；也可用自己的名稱，但副檔名須是 .html。</td></tr><tr><td><code>Tool.html</code></td><td>開發精靈 Web 軌道指引及核心 MVP 提示詞使用的建議交付名稱。</td><td>等 AI 交付完整程式，核對後存檔；若實際交付其他名稱，後續開啟與測試都使用實際檔名，不必為符合示例而改名。</td></tr><tr><td><code>expense-tool.html</code></td><td>「實作 2」按「下載完整可執行 HTML」取得的支出教學示範。</td><td>在下載紀錄找此檔案後開啟；內建正常三筆範例，不帶入工作台當下輸入，也不是 AI 替你新做的專案。</td></tr></tbody></table></div><p><b>兩個示例名稱可以用來存同一份完整程式，但相同檔名不代表內容相同。</b>修改前請另存版本，不覆蓋仍要保留的檔案。重複下載可能得到 <code>expense-tool (1).html</code>，請核對實際檔名與內容。</p><p>工作台本身是 <code>AI_TOOL_DEVELOPMENT_STUDIO_V3.0.1.html</code>，不是上述支出示範或你生成的新工具。<code>AI-tool-project-V2.5-05.json</code> 是工作台表單與驗收等資料的完整備份，須回工作台「匯入 JSON」還原；它不是可執行 HTML，也不會自動包含你另存到外面的程式檔。提示詞 TXT／MD 也不是 HTML，請勿只改副檔名當作工具執行。</p><div class="figure"><span class="figure-title">從 AI 回覆到你電腦上的小工具</span><div class="flow"><div class="node"><b>1. 複製程式碼</b><small>確認是完整單一 HTML</small></div><span class="arrow">→</span><div class="node active"><b>2. 記事本存 .html</b><small>所有檔案 + UTF-8</small></div><span class="arrow">→</span><div class="node"><b>3. 瀏覽器雙擊開</b><small>Edge / Chrome 離線跑</small></div><span class="arrow">→</span><div class="node warn"><b>4. 異常按 F12</b><small>貼紅字請 AI 修</small></div></div></div>
+<div class="callout"><b>先認清：你要存的是哪一個檔案？</b><p>下列三個名稱用途不同，不是三個必須下載的版本，也不是互相同步的同一份檔案。請以你實際取得的內容與完整檔名操作。</p></div><h3>檔名對照｜mytool.html、Tool.html、expense-tool.html</h3><div class="table-wrap"><table id="filenameReference"><thead><tr><th scope="col">檔名</th><th scope="col">從哪裡來／用途</th><th scope="col">你要做什麼</th></tr></thead><tbody><tr><td><code>mytool.html</code></td><td>本章記事本「另存新檔」的示例名稱；不會自動產生。</td><td>把已核對的完整 HTML 存成此名稱；也可用自己的名稱，但副檔名須是 .html。</td></tr><tr><td><code>Tool.html</code></td><td>開發精靈 Web 軌道指引及核心 MVP 提示詞使用的建議交付名稱。</td><td>等 AI 交付完整程式，核對後存檔；若實際交付其他名稱，後續開啟與測試都使用實際檔名，不必為符合示例而改名。</td></tr><tr><td><code>expense-tool.html</code></td><td>「實作 2」按「下載完整可執行 HTML」取得的支出教學示範。</td><td>在下載紀錄找此檔案後開啟；內建正常三筆範例，不帶入工作台當下輸入，也不是 AI 替你新做的專案。</td></tr></tbody></table></div><p><b>兩個示例名稱可以用來存同一份完整程式，但相同檔名不代表內容相同。</b>修改前請另存版本，不覆蓋仍要保留的檔案。重複下載可能得到 <code>expense-tool (1).html</code>，請核對實際檔名與內容。</p><p>工作台本身是 <code>AI_TOOL_DEVELOPMENT_STUDIO_V3.0.1.html</code>，不是上述支出示範或你生成的新工具。<code>AI-tool-project-V2.5-05.json</code> 是工作台表單與驗收等資料的完整備份，須回工作台「匯入 JSON」還原；它不是可執行 HTML，也不會自動包含你另存到外面的程式檔。提示詞 TXT／MD 也不是 HTML，請勿只改副檔名當作工具執行。</p><details class="integration-map" id="restoreBackupGuide"><summary tabindex="-1">備份與還原小卡｜匯入 JSON、略過還原與明確刪除</summary><h3>如何備份與還原工作台資料（匯入 JSON）</h3><ol><li><b>先保留目前畫面：</b>按任一工作區保存提醒的「匯出完整專案 JSON」，核對敏感資訊後確認下載；到瀏覽器下載紀錄確認 <code>AI-tool-project-V2.5-05.json</code> 已完成。只匯出通用需求卡不會包含精靈與專業專案。</li><li><b>開啟還原入口：</b>回到本工作台，展開「工作台設定與備份 → 草稿與專案備份」，按「匯入 JSON」。也可先按保存提醒中的「查看保存設定」。</li><li><b>選擇備份檔：</b>選自己先前匯出的 JSON，不要選 HTML、PS1 或提示詞 TXT／MD。檔案會先解析與檢查；格式無效時不套用資料。</li><li><b>核對覆蓋範圍：</b>完整專案會取代目前精靈、四套專業工作區、通用卡、支出與相關紀錄；僅需求卡備份只還原該卡。確認是正確檔案後才同意；取消匯入不更動畫面。</li><li><b>核對還原結果與保存提醒：</b>檢查任務名稱、技術、案例與驗收紀錄。匯入到畫面不等於已寫入共用草稿；本頁須持有保存權限、已允許相應保存範圍，且顯示寫入成功。未涵蓋的資料仍需保留 JSON 備份。</li><li><b>另外保管可執行檔：</b>JSON 不會自動帶入另存到外面的 <code>Tool.html</code>／PS1，請將它們與對應版本的備份放在自己指定的資料夾。</li></ol><div class="callout"><b>略過不等於刪除：</b>開啟工作台時，取消「還原本機草稿」只略過本次載入並暫停本頁自動暫存，原草稿保留。需要時按「重新載入最新草稿」再選擇還原；需要刪除時，可另按「清除本機草稿」或「明確刪除草稿」並確認。停用暫存或切換保存範圍仍沿用清除／取代本版草稿的政策，操作前也會提示確認，請先備份。取消「匯入 JSON」也不會刪除你選取的外部備份檔。</div><p>同一瀏覽器／網站目前只有一份共用草稿，同時間僅一個分頁可寫入。其他分頁請先匯出自己的畫面，再讀取最新草稿；要接手時，請原分頁釋放權限或關閉它，再按「嘗試取得保存權限」。偵測到新草稿時不會以舊畫面直接接手。更新工作台後，請重新整理所有已開啟的 V3.0.1 分頁，讓各頁都啟用新保護；未更新的舊程式不參與協調，若偵測到它改寫草稿，本頁會停止寫入。若瀏覽器不支援跨分頁協調，自動寫入會停止，仍可操作、匯入與手動匯出。</p></details><div class="figure"><span class="figure-title">從 AI 回覆到你電腦上的小工具</span><div class="flow"><div class="node"><b>1. 複製程式碼</b><small>確認是完整單一 HTML</small></div><span class="arrow">→</span><div class="node active"><b>2. 記事本存 .html</b><small>所有檔案 + UTF-8</small></div><span class="arrow">→</span><div class="node"><b>3. 瀏覽器雙擊開</b><small>Edge / Chrome 離線跑</small></div><span class="arrow">→</span><div class="node warn"><b>4. 異常按 F12</b><small>貼紅字請 AI 修</small></div></div></div>
 <div class="step"><div class="step-num">1</div><div><h3>用 Windows 記事本存成「真正的 .html 檔」（避開 .txt 地雷）</h3>
 <p>初學者常見的失敗原因之一，是未顯示副檔名而沒發現檔案被存成 <code>mytool.html.txt</code>！請務必照做這三點：</p>
 <ol><li>打開 Windows <b>記事本（Notepad）</b>，把 AI 給的完整程式碼（從 <code>&lt;!DOCTYPE html&gt;</code> 到 <code>&lt;/html&gt;</code>）全部貼上。</li>
@@ -5196,25 +5196,74 @@ function migrateLegacy(p){
 const policyIds=['progress','options','general','full'];
 let autoSave=true,level='progress',saveTimer=null,suppress=false,lastSavedFull=null,checkpoint=null,storageOK=true;
 let lastSavedDraftRaw=null,lastDraftWriteTime='';
+// In-memory coordination only: stored project/draft formats and keys are unchanged.
+let draftAccess='pending',draftConflict=false,restoreDeferred=false,draftRelease=null,draftWriteRequested=false;
+let expectedDraftRaw=null,expectedPolicyRaw=null,intentionalDraftReload=false,draftPageActive=true;
+function stopDraftWrites(message){clearTimeout(saveTimer);saveTimer=null;draftConflict=true;if(draftRelease){draftAccess='readonly';const release=draftRelease;draftRelease=null;release();}status(message);}
+function draftWriteAllowed(){
+ if(!draftPageActive||draftAccess!=='writer'||draftConflict||restoreDeferred)return false;
+ try{if(localStorage.getItem(DRAFT_KEY)!==expectedDraftRaw||localStorage.getItem(POLICY_KEY)!==expectedPolicyRaw){stopDraftWrites('共用草稿或保存設定已由其他分頁變更；本頁停止寫入。請先匯出本頁，再重新載入最新草稿。');return false;}return true;}
+ catch(e){storageOK=false;status('無法確認共用草稿狀態，已停止寫入：'+e.message);return false;}
+}
+function requestDraftAccess(userRequested=false){
+ if(draftAccess==='writer'&&!draftConflict){status('本頁已持有草稿保存權限。');return;}
+ if(draftAccess==='requesting')return;
+ if(!navigator.locks?.request){draftAccess='unavailable';clearTimeout(saveTimer);saveTimer=null;status('目前環境無法協調跨分頁草稿，已停止自動寫入；仍可操作及匯出 JSON。請使用支援的 Edge／Chrome 或 HTTPS 版本。');return;}
+ draftAccess='requesting';updateSaveNotices();
+ navigator.locks.request('AI_TOOL_STUDIO_2_5_05_DRAFT_WRITER',{mode:'exclusive',ifAvailable:true},lock=>{
+  if(!draftPageActive){draftAccess='readonly';updateSaveNotices();return;}
+  if(!lock){draftAccess='readonly';clearTimeout(saveTimer);saveTimer=null;status('另一分頁持有草稿保存權限；本頁不會自動寫入、清除或更改共用草稿設定，仍可操作與匯出。');return;}
+  try{if(localStorage.getItem(DRAFT_KEY)!==expectedDraftRaw||localStorage.getItem(POLICY_KEY)!==expectedPolicyRaw){draftAccess='readonly';stopDraftWrites('共用草稿已有較新的變更；請先匯出本頁，再重新載入最新草稿，避免覆寫。');return;}}
+  catch(e){draftAccess='unavailable';storageOK=false;status('無法確認草稿狀態：'+e.message);return;}
+  if(userRequested&&!confirm('其他分頁已釋放保存權限。要由本頁接手？接手後會依目前暫存範圍保存本頁資料；請先確認要保留的內容已匯出。取消不更動草稿。')){draftAccess='readonly';updateSaveNotices();return;}
+  draftAccess='writer';draftConflict=false;
+  const held=new Promise(resolve=>{draftRelease=resolve;});
+  updateSaveNotices();if(draftWriteRequested&&autoSave&&!restoreDeferred)schedule();
+  return held.finally(()=>{draftRelease=null;});
+ }).catch(e=>{draftAccess='unavailable';clearTimeout(saveTimer);saveTimer=null;status('無法取得草稿保存權限：'+e.message+'；請手動匯出。');});
+}
+function releaseDraftAccess(){
+ if(draftAccess!=='writer')return;
+ if(!confirm('釋放本頁保存權限？本頁將停止自動寫入，但不刪草稿、不清除畫面；其他分頁可明確接手。尚未寫入的資料請先匯出。'))return;
+ clearTimeout(saveTimer);saveTimer=null;draftAccess='readonly';draftRelease?.();status('本頁已釋放保存權限；畫面資料保留。需要時可重新嘗試取得權限。');
+}
+function reloadLatestDraft(){
+ if(!confirm('重新載入最新草稿會取代本頁畫面。請先匯出要保留的本頁資料；本操作不刪草稿。是否重新載入？'))return;
+ clearTimeout(saveTimer);saveTimer=null;draftAccess='readonly';draftConflict=true;intentionalDraftReload=true;draftRelease?.();location.reload();
+}
+window.addEventListener('storage',e=>{
+ if(e.key!==null&&![DRAFT_KEY,POLICY_KEY].includes(e.key))return;
+ try{if(e.storageArea!==localStorage)return;if(localStorage.getItem(DRAFT_KEY)!==expectedDraftRaw||localStorage.getItem(POLICY_KEY)!==expectedPolicyRaw)stopDraftWrites('其他分頁已更新／清除共用草稿或設定；本頁停止寫入。先匯出本頁，再重新載入最新草稿。');}
+ catch{storageOK=false;status('無法確認其他分頁的草稿變更，已停止寫入。');}
+});
 const saveNoticeScope={progress:'閱讀／精靈步驟與操作設定；不含需求文字、程式碼、實測、支出與答案。',options:'進度、技術選單與精靈類別；不含精靈或專業工作台的自由文字、實測、支出與答案。',general:'通用需求卡（含文字）、技術選單與進度；不含精靈文字、專業文字、實測、支出與答案。',full:'完整專案 JSON 可備份的精靈、通用卡、四套專業工作區、支出及驗收／測驗資料；未加密。'};
 function updateSaveNotices(){
- const state=!storageOK?'failed':!autoSave?'disabled':saveTimer?'pending':lastSavedDraftRaw?'saved':'initial';
+ const state=!storageOK?'failed':draftConflict?'conflict':restoreDeferred?'deferred':draftAccess==='unavailable'?'unavailable':['pending','requesting'].includes(draftAccess)?'access-pending':draftAccess==='readonly'?'readonly':!autoSave?'disabled':saveTimer?'pending':lastSavedDraftRaw?'saved':'initial';
+ const accessText={conflict:'共用草稿已變更，本頁停止寫入。',deferred:'本次未還原；原草稿保留，本頁暫停自動暫存。',readonly:'本頁未持有保存權限；不會自動保存。',unavailable:'本頁無法協調草稿，請匯出備份。','access-pending':'正在確認草稿保存權限。'};
+ el('draftAccessIndicator').hidden=!accessText[state];el('draftAccessText').textContent=accessText[state]||'';
  for(const node of document.querySelectorAll('[data-save-page]')){
   const page=node.dataset.savePage,covered=level==='full'||level==='general'&&page==='prompt';
-  const names={wizard:'本頁精靈需求、功能與測試／除錯內容',prompt:'本頁通用需求卡文字',enterprise:'本頁專業工作台文字、程式碼與除錯內容',workshop:'本頁支出輸入'};
-  const title=state==='failed'?'本次草稿寫入／讀取有問題，不能確認畫面已保存':state==='disabled'?'自動暫存已停用；畫面資料仍在，不代表已保存':state==='pending'?'變更正在等待寫入本機草稿':state==='initial'?'尚未確認本機草稿寫入':(covered?'本頁資料已寫入本機草稿':page==='workshop'?'草稿已寫入；本頁支出未保存':'草稿已寫入；本頁文字未保存')+(lastDraftWriteTime?'（'+lastDraftWriteTime+'）':'／已從本機草稿還原');
+  const names={wizard:'本頁精靈需求、功能與測試／除錯內容',prompt:'本頁通用需求卡文字',enterprise:'本頁專業工作台文字、程式碼與除錯內容',workshop:'本頁支出輸入',class:'本頁發布驗收勾選',quiz:'本頁測驗答案'};
+  const guardTitle={conflict:'共用草稿已變更；本頁停止寫入，請勿視為已保存',deferred:'本次略過還原；原草稿保留，本頁自動暫存已停止',readonly:'本頁沒有草稿保存權限；可操作與匯出，但不會自動保存',unavailable:'無法協調跨分頁保存；已停止自動寫入，請匯出備份','access-pending':'正在確認草稿保存權限；尚未寫入'};
+  const title=guardTitle[state]||(state==='failed'?'本次草稿寫入／讀取有問題，不能確認畫面已保存':state==='disabled'?'自動暫存已停用；畫面資料仍在，不代表已保存':state==='pending'?'變更正在等待寫入本機草稿':state==='initial'?'尚未確認本機草稿寫入':(covered?'本頁資料已寫入本機草稿':page==='workshop'?'草稿已寫入；本頁支出未保存':page==='class'?'草稿已寫入；本頁勾選未保存':page==='quiz'?'草稿已寫入；本頁答案未保存':'草稿已寫入；本頁文字未保存')+(lastDraftWriteTime?'（'+lastDraftWriteTime+'）':'／已從本機草稿還原'));
   node.dataset.saveState=state;node.querySelector('[data-save-title]').textContent=title;
-  node.querySelector('[data-save-page-note]').textContent=(state==='saved'&&covered?names[page]+'已包含在目前本機草稿。':!covered?names[page]+'不在目前暫存範圍；重新整理後不會由這份草稿還原。':names[page]+'仍在畫面；本次變更尚未確認寫入，請先不要當成已保存。');
+  node.querySelector('[data-save-page-note]').textContent=guardTitle[state]?names[page]+'仍在畫面，但本頁未向共用草稿寫入；請先匯出要保留的內容。':(state==='saved'&&covered?names[page]+'已包含在目前本機草稿。':!covered?names[page]+'不在目前暫存範圍；重新整理後不會由這份草稿還原。':names[page]+'仍在畫面；本次變更尚未確認寫入，請先不要當成已保存。');
+  node.querySelector('[data-draft-guard-controls]').hidden=!['readonly','conflict','deferred','unavailable'].includes(state);
+  node.querySelector('[data-retry-draft-access]').disabled=draftAccess==='unavailable';
+  node.querySelector('[data-release-draft-access]').hidden=draftAccess!=='writer';
   node.querySelector('[data-save-scope]').textContent=(state==='saved'?'本機草稿已寫入範圍：':'目前選定範圍（不代表已寫入）：')+saveNoticeScope[level];
  }
 }
 function createSaveNotices(){
- for(const page of ['wizard','prompt','enterprise','workshop']){
+ el('openDraftAccessDetails').onclick=()=>{el('workspaceSettings').open=true;el('dataSettings').open=true;el('draftStatus').setAttribute('tabindex','-1');el('draftStatus').focus();};
+ for(const page of ['wizard','prompt','enterprise','workshop','class','quiz']){
   const node=document.createElement('aside');node.className='save-notice screen-only';node.id='saveNotice_'+page;node.dataset.savePage=page;
-  node.innerHTML='<strong data-save-title role="status" aria-live="polite"></strong><p data-save-page-note></p><details><summary>查看目前保存範圍與備份方式</summary><p data-save-scope></p><p>畫面保留、本機草稿與下載備份是三件事。草稿只在目前瀏覽器／網站內，不是雲端備份；搜尋、閱讀捲動位置與本次手動「讀完」勾選不在草稿內。取消暫存或清除草稿不會清除畫面；寫入失敗時舊草稿可能仍在。僅保存步驟不代表填寫內容可還原；必要文字未保存時，精靈會回到最早待補步驟。</p><p>下載備份後，請在瀏覽器下載紀錄確認完成。完整 JSON 保留工作台資料；通用需求卡 JSON 不包含精靈與四套專業專案；外部 HTML／PS1 程式檔請另外保管。備份未加密，匯出前核對敏感資訊。</p></details><div class="actions"><button type="button" class="secondary" data-open-save-settings>查看保存設定</button><button type="button" class="secondary" data-export-save-backup>匯出完整專案 JSON</button></div>';
+  node.innerHTML='<strong data-save-title role="status" aria-live="polite"></strong><p data-save-page-note></p><details><summary>查看目前保存範圍與備份方式</summary><p data-save-scope></p><p>畫面保留、本機草稿與下載備份是三件事。同一瀏覽器／網站共用一份草稿；同時間只有持有保存權限的分頁可寫入，其他分頁可操作與匯出。請先在原分頁釋放權限或關閉它，再於另一頁嘗試接手；若草稿已更新，須先重新載入最新內容。草稿只在目前瀏覽器／網站內，不是雲端備份；搜尋、閱讀捲動位置與本次手動「讀完」勾選不在草稿內。取消暫存或清除草稿不會清除畫面；寫入失敗時舊草稿可能仍在。僅保存步驟不代表填寫內容可還原；必要文字未保存時，精靈會回到最早待補步驟。</p><p>下載備份後，請在瀏覽器下載紀錄確認完成。完整 JSON 保留工作台資料；通用需求卡 JSON 不包含精靈與四套專業專案；外部 HTML／PS1 程式檔請另外保管。備份未加密，匯出前核對敏感資訊。</p><button type="button" class="secondary" data-release-draft-access>釋放本頁保存權限（不刪草稿）</button></details><div data-draft-guard-controls hidden class="actions"><button type="button" class="secondary" data-read-latest-draft>重新載入最新草稿</button><button type="button" class="secondary" data-retry-draft-access>嘗試取得保存權限</button><button type="button" class="secondary" data-clear-explicit-draft>明確刪除草稿…</button></div><div class="actions"><button type="button" class="secondary" data-open-save-settings>查看保存設定</button><button type="button" class="secondary" data-export-save-backup>匯出完整專案 JSON</button><a href="#quickstart" data-open-restore-help>備份與還原教學</a></div>';
   const target=el(page);target.insertBefore(node,target.children[1]||null);
   node.querySelector('[data-open-save-settings]').onclick=()=>{el('workspaceSettings').open=true;el('dataSettings').open=true;(el('draftLevel').disabled?el('toggleAutoSave'):el('draftLevel')).focus();el('dataSettings').scrollIntoView({block:'nearest'});};
   node.querySelector('[data-export-save-backup]').onclick=()=>el('projectExport').click();
+  node.querySelector('[data-read-latest-draft]').onclick=reloadLatestDraft;node.querySelector('[data-retry-draft-access]').onclick=()=>requestDraftAccess(true);node.querySelector('[data-clear-explicit-draft]').onclick=()=>el('clearDraftBtn').click();node.querySelector('[data-release-draft-access]').onclick=releaseDraftAccess;
+  node.querySelector('[data-open-restore-help]').onclick=e=>{e.preventDefault();e.stopPropagation();window.studioNavigate('quickstart');el('restoreBackupGuide').open=true;el('restoreBackupGuide').scrollIntoView({block:'start'});el('restoreBackupGuide').querySelector('summary').focus({preventScroll:true});};
  }
  updateSaveNotices();
 }
@@ -5252,40 +5301,49 @@ function decodeDraft(d){
 }
 const fingerprint=()=>JSON.stringify(capture());
 const STORAGE_MAX=5000000;
-function safeRemove(keys){let ok=true;for(const key of keys)try{localStorage.removeItem(key);}catch{ok=false;}return ok;}
+function safeRemove(keys){let ok=true;for(const key of keys)try{localStorage.removeItem(key);if(key===DRAFT_KEY)expectedDraftRaw=null;}catch{ok=false;}return ok;}
 function saveDraftNow(){
  clearTimeout(saveTimer);saveTimer=null;
  if(suppress||!autoSave)return false;
+ if(!draftWriteAllowed()){updateSaveNotices();return false;}
  try{
   const p=capture();if(level==='full')validateProject(p);else {validateProgress(p.progress);if(level==='general')E.validateValues(p.general,generalIds,'通用需求卡');}
   const raw=JSON.stringify(draftSnapshot(level,p));if(new Blob([raw]).size>STORAGE_MAX)throw Error('草稿超過 5 MB');
-  localStorage.setItem(DRAFT_KEY,raw);storageOK=true;lastSavedDraftRaw=raw;lastDraftWriteTime=new Date().toLocaleTimeString('zh-TW');
+  localStorage.setItem(DRAFT_KEY,raw);expectedDraftRaw=raw;draftWriteRequested=false;storageOK=true;lastSavedDraftRaw=raw;lastDraftWriteTime=new Date().toLocaleTimeString('zh-TW');
   lastSavedFull=level==='full'?JSON.stringify(p):null;
   status('已暫存：'+({progress:'僅進度／設定',options:'進度＋技術選單（無自由文字）',general:'通用需求卡＋選單（未加密，不含進階文字）',full:'完整專案（未加密）'}[level])+'。');
   return true;
  }catch(e){storageOK=false;lastSavedFull=null;status('暫存失敗：'+e.message+'。畫面資料仍在，請手動匯出。');return false;}
 }
-function schedule(){if(suppress)return;if(!autoSave){updateSaveNotices();return;}clearTimeout(saveTimer);saveTimer=setTimeout(saveDraftNow,300);updateSaveNotices();}
+function schedule(){if(suppress)return;if(!autoSave||restoreDeferred){updateSaveNotices();return;}draftWriteRequested=true;if(draftAccess!=='writer'||draftConflict){clearTimeout(saveTimer);saveTimer=null;updateSaveNotices();return;}clearTimeout(saveTimer);saveTimer=setTimeout(saveDraftNow,300);updateSaveNotices();}
 function setPolicy(enabled,next,allVersions=false){
+ if(!draftWriteAllowed()&&!restoreDeferred){el('toggleAutoSave').checked=autoSave;el('draftLevel').value=level;el('draftLevel').disabled=!autoSave;status('本頁目前不能變更或清除共用草稿；請先取得保存權限並核對最新草稿。');return false;}
+ if(restoreDeferred){
+  if(draftAccess!=='writer'||draftConflict){el('toggleAutoSave').checked=autoSave;el('draftLevel').value=level;status('原草稿保留；請先取得保存權限或重新載入最新草稿。');return false;}
+  try{if(localStorage.getItem(DRAFT_KEY)!==expectedDraftRaw||localStorage.getItem(POLICY_KEY)!==expectedPolicyRaw){stopDraftWrites('原草稿已有新變更，請重新載入。');return false;}}catch(e){storageOK=false;status('無法核對原草稿：'+e.message);return false;}
+  if(!allVersions&&!confirm('目前有本次未載入的草稿。變更保存設定會取代它；請先匯出需要保留的資料，或重新載入原草稿。確定繼續？')){el('toggleAutoSave').checked=autoSave;el('draftLevel').value=level;return false;}
+  restoreDeferred=false;
+ }
  clearTimeout(saveTimer);saveTimer=null;
  // Wipe older full snapshots before any downgrade, disable, or newly selected scope.
  const removed=safeRemove(allVersions?[DRAFT_KEY,...legacyKeys]:[DRAFT_KEY]);lastSavedFull=null;if(removed){lastSavedDraftRaw=null;lastDraftWriteTime='';}
  autoSave=enabled;level=next;el('toggleAutoSave').checked=enabled;el('draftLevel').value=next;
  el('draftLevel').disabled=!enabled;
  if(!removed){storageOK=false;status('無法確認舊草稿已清除，請到瀏覽器清除網站資料；自動暫存已停用。');autoSave=false;el('toggleAutoSave').checked=false;el('draftLevel').disabled=true;return;}
- storageOK=true;try{localStorage.setItem(POLICY_KEY,enabled?'on':'off');}catch{storageOK=false;status('本機偏好寫入失敗；下次開啟可能恢復預設進度模式。');return;}
+ storageOK=true;try{localStorage.setItem(POLICY_KEY,enabled?'on':'off');expectedPolicyRaw=enabled?'on':'off';}catch{storageOK=false;status('本機偏好寫入失敗；下次開啟可能恢復預設進度模式。');return;}
  if(enabled)saveDraftNow();else status('已停用並清除本版草稿；畫面保留，重整前請匯出。若有舊版草稿，使用「清除本機草稿」移除。');
 }
 function restoreDraft(){
  suppress=true;
  try{
-  if(localStorage.getItem(POLICY_KEY)==='off'){autoSave=false;el('toggleAutoSave').checked=false;el('draftLevel').disabled=true;status('自動暫存已停用，可手動匯出。');return;}
-  const raw=localStorage.getItem(DRAFT_KEY);
+  expectedPolicyRaw=localStorage.getItem(POLICY_KEY);expectedDraftRaw=localStorage.getItem(DRAFT_KEY);
+  if(expectedPolicyRaw==='off'){autoSave=false;el('toggleAutoSave').checked=false;el('draftLevel').disabled=true;status('自動暫存已停用，可手動匯出。');return;}
+  const raw=expectedDraftRaw;
   if(!raw){status('預設只暫存閱讀／精靈進度及設定，不保存精靈文字。舊版草稿不自動讀取；可先選「讀取舊草稿」。');return;}
   if(raw.length>STORAGE_MAX)throw Error('草稿超過大小限制');
   const d=decodeDraft(JSON.parse(raw));
-  if(['general','full'].includes(d.level)&&!confirm('找到含文字（可能有敏感資訊）的本機草稿。是否復原並繼續允許該暫存範圍？取消將清除此文字草稿。')){
-   if(!safeRemove([DRAFT_KEY]))status('未恢復；無法清除舊草稿，請使用瀏覽器清除網站資料。');else status('已清除完整草稿；回到僅進度模式。');return;
+  if(['general','full'].includes(d.level)&&!confirm('找到含文字（可能有敏感資訊）的本機草稿。是否還原並繼續允許此暫存範圍？取消只略過本次還原，原草稿保留，本頁自動暫存暫停；不會刪除草稿。')){
+   restoreDeferred=true;autoSave=false;el('toggleAutoSave').checked=false;el('draftLevel').disabled=true;status('本次未還原；原草稿保留，本頁自動暫存已暫停，未更改原保存偏好。可重新載入，或明確確認後刪除草稿。');return;
   }
   if(d.project)applyProject(d.project);else applyProgress(d.progress);
   if(d.level!=='full')Wizard.apply(d.project?d.project.wizard:d.wizard,{partialStep:d.wizardPartialStep});
@@ -5296,13 +5354,14 @@ function restoreDraft(){
  }finally{suppress=false;}
 }
 el('toggleProMode').onchange=e=>setProMode(e.target.checked,true);
-el('toggleAutoSave').onchange=e=>{if(e.target.checked&&['general','full'].includes(level)&&!confirm('選定草稿含文字及可能敏感資料且未加密，確定允許？')){e.target.checked=false;return;}setPolicy(e.target.checked,level);};
+el('toggleAutoSave').onchange=e=>{if(!e.target.checked&&!confirm('停用自動暫存會清除本版草稿，但保留目前畫面。需要保留的內容請先匯出；確定停用並清除？')){e.target.checked=autoSave;return;}if(e.target.checked&&['general','full'].includes(level)&&!confirm('選定草稿含文字及可能敏感資料且未加密，確定允許？')){e.target.checked=false;return;}setPolicy(e.target.checked,level);};
 el('draftLevel').onchange=e=>{
  const next=e.target.value;
- if(['general','full'].includes(next)&&!confirm(next==='full'?'完整草稿將保存精靈及所有文字、程式碼、錯誤訊息、支出與答題資料，未加密。請先去識別。確定允許？':'此級將保存通用需求卡自由文字及技術選單，未加密；不保存精靈文字、專業程式碼、日誌及支出。請先去識別。確定允許？')){e.target.value=level;return;}
+ if(!['general','full'].includes(next)&&!confirm('切換保存範圍會清除目前草稿，並以新範圍重新保存；範圍外的文字不再保留。請先備份，確定切換？')){e.target.value=level;return;}
+ if(['general','full'].includes(next)&&!confirm(next==='full'?'此操作會以完整專案取代目前草稿，保存精靈及所有文字、程式碼、錯誤訊息、支出與答題資料，未加密。請先去識別。確定允許？':'此操作會以新範圍取代目前草稿；此級保存通用需求卡自由文字及技術選單，未加密；不保存精靈文字、專業程式碼、日誌及支出。請先去識別。確定允許？')){e.target.value=level;return;}
  setPolicy(true,next);
 };
-el('clearDraftBtn').onclick=()=>{if(confirm('清除所有本工作台版本的本機暫存並停用？目前畫面、精靈與四組專案不會刪除。')){setPolicy(false,'progress',true);if(!autoSave&&storageOK)status('已清除各版工作台草稿並停用；畫面保留。');}};
+el('clearDraftBtn').onclick=()=>{if(confirm('清除所有本工作台版本的本機暫存並停用？目前畫面、精靈與四組專案不會刪除。')){setPolicy(false,'progress',true);if(draftAccess==='writer'&&!draftConflict&&!restoreDeferred&&!autoSave&&storageOK)status('已清除各版工作台草稿並停用；畫面保留。');}};
 function exportProject(full){
  if(!confirm(full?'完整 JSON 可能含敏感資料及程式碼；檔案未加密。請先核對並保存於安全位置。確定下載？':'匯出通用需求卡 JSON（不含四套專案），可能仍含敏感文字。確定下載？'))return;
  try{const p=validateProject(full?capture():generalOnly());const raw=JSON.stringify(p,null,2);if(new Blob([raw]).size>STORAGE_MAX)throw Error('備份超過 5 MB，請先縮小文字內容');download('AI-tool-project-V2.5-05'+(full?'':'-general')+'.json',raw,'application/json;charset=utf-8');status('已要求下載 JSON，請確認下載完成。');}catch(e){status('匯出失敗：'+e.message);}
@@ -5355,7 +5414,8 @@ el('legacyRestore').onclick=()=>{
 const releaseGateEvent=e=>!!e.target.closest?.('#v3ReleaseGate,#maintenanceSelfTests');
 stage.addEventListener('input',e=>{if(!e.isComposing&&!releaseGateEvent(e))schedule()});stage.addEventListener('compositionend',e=>{if(!releaseGateEvent(e))schedule();});stage.addEventListener('change',e=>{if(!releaseGateEvent(e))schedule();});
 stage.addEventListener('click',e=>{if(e.target.closest('button')&&!releaseGateEvent(e))schedule();});
-window.addEventListener('pagehide',()=>{if(saveTimer&&autoSave)saveDraftNow();});
+window.addEventListener('pagehide',()=>{if(saveTimer&&autoSave)saveDraftNow();draftPageActive=false;if(draftAccess==='writer'){draftAccess='readonly';draftRelease?.();}});
+window.addEventListener('pageshow',e=>{draftPageActive=true;if(e.persisted)requestDraftAccess();});
 function uncovered(p,l){
  const q=copy(p);q.wizard=Wizard.uncovered(q.wizard,l);
  if(['progress','options','general','full'].includes(l))delete q.progress;
@@ -5368,15 +5428,16 @@ function uncovered(p,l){
  return l==='full'?{}:q;
 }
 window.addEventListener('beforeunload',e=>{
+ if(intentionalDraftReload)return;
  if(saveTimer&&autoSave)saveDraftNow();
  const p=capture(),now=JSON.stringify(p);
- if(now===checkpoint)return;
- const safe=storageOK&&autoSave&&(level==='full'?now===lastSavedFull:JSON.stringify(uncovered(p,level))===JSON.stringify(uncovered(JSON.parse(checkpoint),level)));
+ if(now===checkpoint&&!draftConflict)return;
+ const safe=draftAccess==='writer'&&!draftConflict&&!restoreDeferred&&storageOK&&autoSave&&(level==='full'?now===lastSavedFull:JSON.stringify(uncovered(p,level))===JSON.stringify(uncovered(JSON.parse(checkpoint),level)));
  if(!safe){e.preventDefault();e.returnValue='';}
 });
 window.studioProject={capture,validateProject,applyProject,migrateLegacy,draftSnapshot,decodeDraft,schedule,saveDraftNow,importFile,policy:()=>({autoSave,level}),setPolicy};
 document.querySelectorAll('input[type=text],textarea').forEach(n=>n.setAttribute('autocomplete','off'));
- createSaveNotices();setProMode(false,false);refreshWin('new');refreshWin('debug');restoreDraft();onLocation();checkpoint=fingerprint();updateSaveNotices();
+ createSaveNotices();setProMode(false,false);refreshWin('new');refreshWin('debug');restoreDraft();onLocation();checkpoint=fingerprint();updateSaveNotices();requestDraftAccess();
 
 let printKind='chapter';
 const printTitle={chapter:'目前章節／頁面',all:'完整教材',prompt:'目前提示詞',wizardDebug:'精靈除錯提示詞',wizardAcceptance:'精靈人工驗收紀錄',courseWorksheet:'學員工作單',courseRubric:'教師人工評量與指引'};
@@ -5573,7 +5634,7 @@ window.studioRelease=V3Release;
  const home=get('home');home.querySelector('.home-paths').after(search);
  const navSearch=document.createElement('button');navSearch.type='button';navSearch.className='secondary screen-only';navSearch.id='openStudioSearch';navSearch.textContent='搜尋教材／操作';get('subnav').before(navSearch);
  navSearch.onclick=()=>{window.studioNavigate('home');get('studioSearch').focus();};
- const keywords={ai:'怎麼使用 AI 新對話 聊天 貼提示詞 隱私 不要貼 截斷 分段 分段輸出 複製 複製失敗 無法複製 剪貼簿',quickstart:'檔名對照 mytool.html Tool.html expense-tool.html JSON備份 存檔 另存新檔 另存 記事本 UTF-8 UTF8 編碼 亂碼 副檔名 F12 Console 主控台 排錯 下載 下載位置 下載資料夾 找不到下載 檔案在哪裡 資料夾 Ctrl J Downloads',workshop:'支出 10 分鐘 跟做 金額 格式 Tab 常見輸入錯誤 半形數字 全形數字 千分位 貨幣符號 NT$ 100元 輸入格式',enterprise:'PowerShell 執行 ps1 執行政策',glossary:'契約 IPO PENDING ERROR WARNING 名詞 白話',wizard:'保存提醒 已保存 未保存 草稿 自動暫存 完整專案 JSON 需求 精靈 技術 設定 輸入 處理 結果 除錯協作 待驗證 已通過 未通過 不適用'};
+ const keywords={ai:'怎麼使用 AI 新對話 聊天 貼提示詞 隱私 不要貼 截斷 分段 分段輸出 複製 複製失敗 無法複製 剪貼簿',quickstart:'還原備份 匯入 JSON 匯入JSON 備份還原 略過還原 取消還原 刪除草稿 多分頁 保存權限 檔名對照 mytool.html Tool.html expense-tool.html JSON備份 存檔 另存新檔 另存 記事本 UTF-8 UTF8 編碼 亂碼 副檔名 F12 Console 主控台 排錯 下載 下載位置 下載資料夾 找不到下載 檔案在哪裡 資料夾 Ctrl J Downloads',workshop:'支出 10 分鐘 跟做 金額 格式 Tab 常見輸入錯誤 半形數字 全形數字 千分位 貨幣符號 NT$ 100元 輸入格式',enterprise:'PowerShell 執行 ps1 執行政策',glossary:'契約 IPO PENDING ERROR WARNING 名詞 白話',class:'保存提醒 驗收勾選 備份 還原',quiz:'保存提醒 測驗答案 備份 還原',wizard:'保存提醒 已保存 未保存 草稿 自動暫存 完整專案 JSON 需求 精靈 技術 設定 輸入 處理 結果 除錯協作 待驗證 已通過 未通過 不適用'};
  const index=[...stage.children].filter(n=>n.tagName==='SECTION').map(page=>({id:page.id,title:page.querySelector('h2')?.textContent||page.id,text:[...page.querySelectorAll('h2,h3,h4,figcaption,.figure-title')].filter(n=>!n.closest('#developerPanel')).map(n=>n.textContent).join(' ')+' '+(keywords[page.id]||'')}));
  const input=get('studioSearch'), results=get('studioSearchResults');
  function searchNow(){const q=input.value.trim().normalize('NFKC').toLocaleLowerCase();results.replaceChildren();if(!q){get('studioSearchStatus').textContent='';return;}const terms=q.split(/\s+/);const found=index.filter(x=>(x.id!=='enterprise'||get('toggleProMode').checked)&&terms.every(t=>x.text.normalize('NFKC').toLocaleLowerCase().includes(t))).slice(0,21);get('studioSearchStatus').textContent=found.length?'找到 '+found.length+' 個章節。':'找不到章節，請試較短關鍵字，例如「存檔」。';for(const item of found){const a=document.createElement('a');a.href='#'+item.id;a.textContent=item.title;a.onclick=e=>{e.preventDefault();e.stopPropagation();window.studioNavigate(item.id);stage.focus();};results.append(a);}}
