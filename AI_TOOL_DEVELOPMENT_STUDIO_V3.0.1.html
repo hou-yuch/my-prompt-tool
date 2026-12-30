@@ -371,7 +371,7 @@ footer{flex:none;background:#fff;border-top:1px solid var(--line);padding:5px 15
   <label for="wizReqOutput">Output（輸出）— 必填</label><textarea id="wizReqOutput" rows="3" maxlength="20000" placeholder="結果格式、單位、來源、是否匯出。"></textarea>
   <label for="wizReqLimits">限制及不做事項 — 必填</label><textarea id="wizReqLimits" rows="3" maxlength="20000" placeholder="例如唯讀、最小權限、不連外、不寫入原資料、未授權操作不做。"></textarea>
   <h4>驗收設計（只定義預期，不代替實測）</h4>
-  <p class="caption">正常、錯誤、邊界三類各至少一筆。錯誤或邊界不適用須明列理由；正常案例須有輸入與已知預期。所有未實測案例為 PENDING。</p>
+  <p class="caption">正常、錯誤、邊界三類各至少一筆。錯誤或邊界不適用須明列理由；正常案例須有輸入與已知預期。所有未實測案例為「待驗證（PENDING）」。</p>
   <div id="wizCases"></div><div class="actions"><button type="button" class="secondary" id="wizAddCase">＋ 新增補充案例（最多 30 筆）</button></div>
   <div class="wiz-contract" id="wizReqContract" aria-live="polite"></div>
 </div>
@@ -390,13 +390,13 @@ footer{flex:none;background:#fff;border-top:1px solid var(--line);padding:5px 15
 </div>
       <div class="wizard-pane" id="wizardPane6" hidden>
 <h3 tabindex="-1">6　AI 協作、執行與人工驗收</h3>
-<div class="callout"><b>操作順序</b>：將 W05 提示詞交給 AI → 人工審查程式碼 → 存檔並在指定環境執行 → 記錄實測 → 有問題時生成除錯提示詞 → 重測。工作台不連接 AI API、不執行任何程式、不替使用者判定 PASS。</div>
+<div class="callout"><b>操作順序</b>：將第 5 步提示詞交給 AI → 人工審查程式碼 → 存檔並在指定環境執行 → 記錄實測 → 有問題時生成除錯提示詞 → 重測。工作台不連接 AI API、不執行任何程式、不替使用者判定通過。</div>
 <div class="callout"><b>還沒拿到程式碼？</b>若 AI 目前只整理了需求，先回第 5 步確認需求、改選「核心 MVP」並重新交付提示詞。取得完整檔案後再依下方指引存檔與實測。<div class="actions"><button type="button" id="wizBackToPrompt" class="secondary">回第 5 步選擇開發階段</button></div><p><a href="#ai">怎麼使用 AI</a> · <a href="#quickstart">存檔與測試圖解</a></p></div><h4>一、依技術契約存檔及執行</h4><pre id="wizRunGuide" class="wiz-contract"></pre>
-<h4>二、實測紀錄</h4><p>使用已知測試輸入逐筆比對預期與實際。PASS／FAIL 都須填寫實際結果與證據。N/A 依 W04 測試設計及理由，並非通過；變更適用範圍請返回 W04。修改基準版本、上游需求或實測證據將使相關確認失效，原文字保留供參考。</p>
+<h4>二、實測紀錄</h4><p>使用已知測試輸入逐筆比對預期與實際。「已通過（PASS）」與「未通過（FAIL）」都須填寫實際結果與證據。「不適用（N/A）」依第 4 步測試設計及理由，並非通過；變更適用範圍請返回第 4 步。修改基準版本、上游需求或實測證據將使相關確認失效，原文字保留供參考。</p>
 <label for="wizBaselineVersion">測試基準版本（完成驗收／除錯必填）</label><input type="text" id="wizBaselineVersion" maxlength="20000" autocomplete="off" placeholder="例如 v1.0 / 初版；可附實際檔名及雜湊">
 <div id="wizActualCases"></div><div id="wizAcceptanceStatus" class="wiz-contract" role="status"></div>
 <div class="actions"><button type="button" id="wizSaveAcceptance" class="secondary">下載驗收紀錄 TXT</button><button type="button" id="wizPrintAcceptance" class="secondary">列印驗收紀錄</button></div>
-<h4>三、除錯協作（遇到異常才需填寫）</h4><p>僅填入已觀測事實。先去除帳號、憑證、個資、API Key、內部路徑等敏感資訊；即使不保存草稿，複製、匯出及列印仍可能包含文字。</p>
+<p id="wizDebugSummaryNote" class="caption">除錯協作為選填；沒有異常可略過，不影響實測與完成確認。</p><details id="wizDebugSection" class="integration-map"><summary>三、有異常時才展開：除錯協作（選填）</summary><p>僅填入已觀測事實。先去除帳號、憑證、個資、API Key、內部路徑等敏感資訊；即使不保存草稿，複製、匯出及列印仍可能包含文字。</p>
 <div class="grid-2">
 <div><label for="wizErrorSummary">錯誤訊息／異常摘要</label><textarea id="wizErrorSummary" maxlength="20000" rows="3"></textarea></div>
 <div><label for="wizReproduction">重現步驟（操作、輸入與前置）</label><textarea id="wizReproduction" maxlength="20000" rows="3"></textarea></div>
@@ -408,7 +408,7 @@ footer{flex:none;background:#fff;border-top:1px solid var(--line);padding:5px 15
 <div class="wiz-contract" id="wizDebugStatus" role="status"></div>
 <label for="wizDebugPreview">除錯提示詞（即時預覽）</label><textarea id="wizDebugPreview" rows="12" readonly></textarea>
 <div class="actions"><button type="button" id="wizCopyDebug">複製除錯提示詞</button><button type="button" id="wizSaveDebugTxt" class="secondary">下載 TXT</button><button type="button" id="wizSaveDebugMd" class="secondary">下載 MD</button><button type="button" id="wizPrintDebug" class="secondary">列印</button><button type="button" id="wizTransferDebug" class="secondary">帶入同軌道專業除錯</button></div><p id="wizDebugAction" role="status"></p>
-<div class="callout">修正後先更新測試基準版本，再將受影響測試重新執行。原除錯文字保留供核對；送出前請依目前版本更新錯誤及重現資料。最下方「確認完成」只代表本精靈的人工驗收已填寫且無待測／失敗，不代表正式發布。</div>
+<div class="callout">修正後先更新測試基準版本，再將受影響測試重新執行。原除錯文字保留供核對；送出前請依目前版本更新錯誤及重現資料。最下方「確認完成」只代表本精靈的人工驗收已填寫且無待測／失敗，不代表正式發布。</div></details>
 </div>
 
       <div class="actions wizard-actions"><button type="button" class="secondary" id="wizardPrev">← 上一步</button><button type="button" id="wizardNext">下一步 →</button><button type="button" class="secondary" id="wizardReset">只重設精靈</button></div>
@@ -418,7 +418,7 @@ footer{flex:none;background:#fff;border-top:1px solid var(--line);padding:5px 15
       <p class="caption" id="wizSummaryPolicy">精靈與其他五個工作區互相隔離。草稿預設不保存輸入文字。</p>
     </aside>
   </div>
-  <details class="integration-map"><summary>六步開發操作說明及資料保護</summary><ol><li>步驟 1 選擇類別、填名稱及目標。需要範例時明確確認後載入。</li><li>步驟 2 描述問題、現行人工流程、使用者與環境。人工流程可留空，或明確標示尚未建立。</li><li>步驟 3 先閱讀建議，再明確選擇 Windows／Web、執行形式、版本、權限、相依性及封裝。ERROR 不得繼續；WARNING 需人工核對。進階需求可確認後前往專業工作台（不帶入資料）。</li><li>步驟 4 定義必要功能、IPO（輸入、處理、輸出）、限制及正常／錯誤／邊界案例；必要的不適用案例須寫明理由。</li><li>步驟 5 選擇本輪階段，複製、下載或列印開發提示詞；帶入其他工作區須核對覆蓋範圍再確認。</li><li>步驟 6 將提示詞交給 AI，人工審查、依契約存檔執行；填寫測試基準、實際結果、證據與人工狀態。出現問題可產生除錯提示詞。全部在範圍內的案例 PASS 且合理不適用案例有理由後，再明確確認完成。工具不執行生成碼、不代填 PASS。</li><li>切換頁面保留記憶體中的精靈輸入。重設只影響精靈；離頁保護及本機草稿依四級保存政策。第 1 級只留步驟，第 2／3 級另保留類別及技術白名單選項；只有經明確同意的第 4 級才保存精靈文字、功能、案例、本輪階段、實測證據及除錯紀錄。完整 JSON 含精靈，通用需求卡 JSON 不含精靈。</li><li>低階草稿還原若先前必要文字未保存，精靈回到最早待補步驟，不會宣稱已確認需求。</li></ol></details>
+  <details class="integration-map"><summary>六步開發操作說明及資料保護</summary><ol><li>步驟 1 選擇類別、填名稱及目標。需要範例時明確確認後載入。</li><li>步驟 2 描述問題、現行人工流程、使用者與環境。人工流程可留空，或明確標示尚未建立。</li><li>步驟 3 先閱讀建議，再明確選擇 Windows／Web、執行形式、版本、權限、相依性及封裝。「需修正」項目完成前不得繼續；「提醒」需人工核對。進階需求可確認後前往專業工作台（不帶入資料）。</li><li>步驟 4 定義必要功能、IPO（輸入、處理、輸出）、限制及正常／錯誤／邊界案例；必要的不適用案例須寫明理由。</li><li>步驟 5 選擇本輪階段，複製、下載或列印開發提示詞；帶入其他工作區須核對覆蓋範圍再確認。</li><li>步驟 6 將提示詞交給 AI，人工審查、依契約存檔執行；填寫測試基準、實際結果、證據與人工狀態。出現問題可產生除錯提示詞。全部在範圍內的案例 PASS 且合理不適用案例有理由後，再明確確認完成。工具不執行生成碼、不代填 PASS。</li><li>切換頁面保留記憶體中的精靈輸入。重設只影響精靈；離頁保護及本機草稿依四級保存政策。第 1 級只留步驟，第 2／3 級另保留類別及技術白名單選項；只有經明確同意的第 4 級才保存精靈文字、功能、案例、本輪階段、實測證據及除錯紀錄。完整 JSON 含精靈，通用需求卡 JSON 不含精靈。</li><li>低階草稿還原若先前必要文字未保存，精靈回到最早待補步驟，不會宣稱已確認需求。</li></ol></details>
 </section>
 
 <section id="model" hidden="hidden"><h2>第 1 章｜通用模型與總體架構</h2><p class="lead">初學者最常犯的錯，是直接要求 AI「幫我做一套程式」。真正的起點不是語言，而是人正在重複完成的工作。</p>
@@ -467,7 +467,7 @@ footer{flex:none;background:#fff;border-top:1px solid var(--line);padding:5px 15
 <div class="callout"><b>新手操作｜怎麼把提示詞交給 AI？</b><p>工作台只整理提示詞，不會替你登入 AI、傳送資料或執行程式。以下適用一般對話型 AI；按鈕名稱依平台版本不同。</p></div>
 <h3>從新對話到可測試檔案：六個步驟</h3><ol id="aiUsageSteps"><li><b>開一個專案專用的新對話：</b>在自行選用的 AI 介面找「新對話／新增聊天」。一個工具維持一條主對話，避免混入其他專案；既有專案除錯可沿用原對話。若必須換新對話，先提供去識別的需求摘要、目前版本與本輪範圍。</li><li><b>回工作台產生並檢查提示詞：</b>使用<a href="#wizard">開發精靈</a>或<a href="#prompt">通用提示詞</a>，先核對要做什麼、在哪裡用、哪些功能不做。第一次可用支出範例與合成資料。</li><li><b>複製、貼入 AI，再送出：</b>按工作台的「複製」，切回 AI 輸入框貼上；傳送前再讀一次，確認沒有敏感資料。先請 AI 摘要理解與問題，確認後才要求設計或程式。</li><li><b>一次只要求一個明確產出：</b>先需求與測試，再核心或介面。需程式時指定檔名、版本、完整檔案與完成標記；不要把「請做完全部」當成驗收條件。</li><li><b>確認回覆完整再存檔：</b>人工檢查程式及讀寫範圍，依<a href="#quickstart">存檔與排錯圖解</a>操作。只複製程式碼內容，不含說明文字或 Markdown 的三個反引號；不要把 HTML 當 PowerShell 執行。</li><li><b>實測後回報：</b>用正常、錯誤、邊界三類資料核對。回報操作步驟、預期、實際結果、版本與去識別錯誤訊息；AI 說「已通過」不能代替你在目標環境測試。</li></ol>
 <h3>送出前：哪些內容不要貼？</h3><p>不要貼密碼、Token、API Key、私鑰、登入 Cookie、真實個資、未獲授權的公司文件或機密證據。錯誤訊息、截圖、路徑與程式也可能含帳號、內部網址或憑證；先遮除並以一致的假代號替換。保留錯誤碼、欄位關係與必要上下文，優先使用可重現問題的最小合成樣本；不確定是否可分享時先停止。</p>
-<h3>可選取複製的開場模板</h3><pre id="aiStartTemplate">請先閱讀以下需求，不要立即產生程式。
+<h3>複製按鈕失敗怎麼辦？</h3><p>可在提示詞輸出框內按一下，再按 <code>Ctrl + A</code>、<code>Ctrl + C</code> 手動複製；先確認選到的是完整提示詞，而不是整個網頁。也可下載提示詞 TXT，以純文字編輯器開啟後複製。貼上後核對開頭與結尾，再檢查敏感資料；不用為了複製而放寬瀏覽器安全設定。</p><h3>可選取複製的開場模板</h3><pre id="aiStartTemplate">請先閱讀以下需求，不要立即產生程式。
 先用白話摘要：目的、使用者、執行環境、必要功能與不做的事。
 列出需要我確認的問題，以及正常、錯誤、邊界測試。
 等我確認後，每輪只完成一個指定階段，不自行擴張範圍。
@@ -507,7 +507,7 @@ AI：檢查是否以真假值判斷金額，改用明確型態和數值範圍；
 <li>在存檔視窗下方，把「存檔類型」從「文字文件 (*.txt)」改成 <b>「所有檔案 (*.*)」</b>，檔名手動輸入 <code>mytool.html</code>，請確認「編碼」欄位顯示 <b>UTF-8</b>；若顯示 ANSI 或其他編碼，請改選 UTF-8，最後按儲存。</li></ol>
 <div class="callout"><b>先顯示副檔名，再確認存檔結果</b><p>按 <code>Win + E</code> 開啟檔案總管，進入存檔的資料夾，依 Windows 版本操作：</p><ul><li><b>Windows 11：</b>「檢視」→「顯示」→ 勾選「副檔名」。</li><li><b>Windows 10：</b>上方「檢視」索引標籤 →「顯示／隱藏」區 → 勾選「副檔名」。</li></ul><div class="figure"><span class="figure-title">操作路徑示意（文字流程，非實機截圖）</span><div class="flow"><div class="node"><b>Win + E</b><small>開啟檔案總管</small></div><span class="arrow">→</span><div class="node"><b>檢視</b><small>Win 11：再選「顯示」</small></div><span class="arrow">→</span><div class="node active"><b>勾選「副檔名」</b><small>核對完整檔名</small></div></div></div><p>參考：<a href="https://support.microsoft.com/en-us/windows/experience/storage-filemanagement/common-file-name-extensions-in-windows" target="_blank" rel="noopener noreferrer">Microsoft：Windows 常見副檔名</a>（手動開啟需連網）。</p></div><div class="callout caution"><b>怎麼確認沒存錯？</b>顯示副檔名後，確認完整檔名為 <code>mytool.html</code>，不是 <code>mytool.html.txt</code>。若存錯，請回記事本重新「另存新檔」，選「所有檔案 (*.*)」並確認 UTF-8。圖示取決於預設開啟程式，不能只看圖示判斷；必要時按右鍵「開啟檔案」並選 Edge 或 Chrome。</div></div></div>
 <figure class="figure"><figcaption class="figure-title">圖解 1｜記事本另存新檔（操作示意，非實機截圖；版本外觀可能不同）</figcaption><div class="guide-window"><div class="guide-title">另存新檔｜三個欄位都要確認</div><div class="guide-body"><div class="guide-field"><b>① 檔案名稱</b><span class="guide-value">mytool.html</span></div><div class="guide-field"><b>② 存檔類型</b><span class="guide-value">所有檔案 (*.*)</span></div><div class="guide-field"><b>③ 編碼</b><span class="guide-value">UTF-8</span></div><p>確認這三項 → 按「儲存」→ 到檔案總管核對完整檔名。</p></div></div></figure><figure class="figure"><figcaption class="figure-title">圖解 2｜顯示副檔名並核對（操作示意，非實機截圖；版本外觀可能不同）</figcaption><div class="guide-window"><div class="guide-title">檔案總管｜先顯示副檔名</div><div class="guide-body"><div class="guide-tabs"><span>Windows 11：檢視</span><span>顯示</span><span class="guide-active">✓ 副檔名</span></div><div class="guide-tabs"><span>Windows 10：檢視</span><span>顯示／隱藏</span><span class="guide-active">✓ 副檔名</span></div><p class="guide-value">正確：mytool.html</p><p class="guide-error">需重新另存：mytool.html.txt</p></div></div></figure><div class="step"><div class="step-num">2</div><div><h3>雙擊開啟，免安裝直接用</h3>
-<p>用滑鼠左鍵點兩下剛剛存好的 <code>mytool.html</code>，電腦就會用瀏覽器直接打開你的專屬小工具！這類單一 HTML 工具完全在你本機運作，斷網也能用，也不會安裝任何軟體到電腦裡。</p></div></div>
+<p>在確認程式內容後，以瀏覽器開啟剛存好的 <code>mytool.html</code>；若雙擊沒有使用瀏覽器，請按右鍵選擇開啟程式。本教材提供的 <code>expense-tool.html</code> 支出示範不使用外部資源，可在本機離線操作，不需安裝。其他 AI 產出的單一 HTML 是否能離線使用，仍須核對其外部資源、網路請求與實際執行結果，不能只依副檔名判斷。</p></div></div>
 <h3>下載完成後：檔案在哪裡？</h3><p>以下以 Windows 的 Edge／Chrome 為例。按下下載不代表已完成，請先查看狀態；瀏覽器可能要求你選擇儲存位置。支出示範檔名為 <code>expense-tool.html</code>，重複下載可能加上數字，例如 <code>expense-tool (1).html</code>。</p><ol id="downloadLocationSteps"><li>回到剛才下載的瀏覽器視窗，按 <code>Ctrl + J</code>，或從右上角選單開啟「下載」。</li><li>找到 <code>expense-tool.html</code>，確認下載完成；若失敗、取消或仍在下載，先處理該狀態，不要開啟不完整檔案。受管電腦若封鎖下載，請洽管理者，不繞過管控。</li><li>在該筆下載旁找「顯示於資料夾／在資料夾中顯示」或資料夾圖示，開啟實際儲存位置。這比猜路徑可靠。</li><li>也可按 <code>Win + E</code>，在檔案總管找「下載」。常見位置為 <code>C:\Users\你的帳號\Downloads</code>，但可被設定為其他位置；若找不到，回瀏覽器「設定 → 下載」查看儲存位置。</li><li>顯示副檔名，核對完整檔名，再以 Edge／Chrome 開啟自己已審查的示範 HTML。若下載清單顯示檔案已移除或移動，請查實際資料夾，必要時重新下載並核對。</li></ol>
 <figure class="figure" id="downloadLocationGuide"><figcaption class="figure-title">圖解 3｜從下載紀錄找到實際檔案（操作示意，非實機截圖）</figcaption><div class="guide-window"><div class="guide-title">瀏覽器「下載」｜Ctrl + J 或右上角選單</div><div class="guide-body"><div class="guide-field"><b>① 找到檔名</b><span class="guide-value">expense-tool.html　下載完成</span></div><div class="guide-field"><b>② 開所在位置</b><span class="guide-value">顯示於資料夾／資料夾圖示</span></div><div class="guide-field"><b>③ 核對檔案</b><span class="guide-value">檔案總管：完整檔名以 .html 結尾</span></div><p>找不到？瀏覽器「設定 → 下載」查看位置。不要假設一定在桌面或預設下載資料夾。</p></div></div></figure><p class="caption">官方參考（手動開啟需連網）：<a href="https://support.microsoft.com/en-gb/edge/find-where-your-browser-is-saving-downloads" target="_blank" rel="noopener noreferrer">Edge：查看下載位置</a>、<a href="https://support.google.com/chrome/answer/95759?hl=zh-Hant" target="_blank" rel="noopener noreferrer">Chrome：下載與顯示所在資料夾</a>。</p><div class="step"><div class="step-num">3</div><div><h3>更省事的「零存檔即時預覽法」</h3>
 <p>如果你正在使用 <b>Gemini（Canvas）</b> 或 <b>Claude（Artifacts）</b>，請 AI 產出單一 HTML 工具時，畫面上通常會直接出現預覽視窗，你可以當場試點按鈕、確認沒問題後再點下載存回電腦，完全省去手動複製貼上！</p></div></div>
@@ -515,7 +515,7 @@ AI：檢查是否以真假值判斷金額，改用明確型態和數值範圍；
 <p>一般使用者<b>不需要自己看懂程式碼哪裡寫錯</b>，你只要學會把瀏覽器抓到的錯誤線索交給 AI：</p>
 <ol><li>在打開你工具的瀏覽器畫面中，按下鍵盤最上排的 <b><code>F12</code></b> 鍵（筆電有時需按 <code>Fn + F12</code>），或對畫面空白處按右鍵選「檢查（Inspect）」。</li>
 <li>在彈出的面板上方點選 <b><code>Console</code>（主控台）</b> 頁籤。</li>
-<li>再點一次沒反應的按鈕，把 Console 裡跳出來的<b>紅色錯誤文字</b>整段複製（或截圖），貼到 <a href="#rescue">實作 3｜AI 翻車急救卡</a> 的第 3 張模板送回給 AI，它就能秒速定位修正！</li></ol></div></div>
+<li>再點一次沒反應的按鈕，把 Console 裡跳出來的<b>紅色錯誤文字</b>整段複製（或截圖），貼到 <a href="#rescue">實作 3｜AI 翻車急救卡</a> 的第 3 張模板送回給 AI，可請 AI 協助分析與提出修正。修正後仍須重現原步驟、核對結果並重跑原有測試；沒有 Console 紅字時，也請描述實際異常，不能把沒有紅字當成程式正確。</li></ol></div></div>
 <figure class="figure"><figcaption class="figure-title">圖解 4｜F12 找到錯誤線索（操作示意，非實機截圖；版本外觀可能不同）</figcaption><div class="guide-window"><div class="guide-title">Edge／Chrome 開發人員工具</div><div class="guide-body"><div class="guide-tabs"><span>Elements／元素</span><span class="guide-active">① Console／主控台</span><span>Network／網路</span></div><p>② 回到工具頁，重按出問題的按鈕。</p><div class="guide-error">③ 範例錯誤：ReferenceError: exampleName is not defined<br>Tool.html:42（檔名與行號）</div><p>④ 複製實際紅字、檔名與行號，附上操作步驟；分享前移除密碼、Token、個資。這是示意錯誤，不是本工作台的執行結果。</p></div></div></figure><div class="callout"><b>動手體驗：</b>現在就前往 <a href="#workshop">實作 2｜支出工具實作</a>，試用離線工具，並按下「下載完整可執行 HTML」體驗存檔雙擊開啟的感覺！</div></section>
 <section id="workshop" hidden="hidden"><h2>實作 2｜完整演練：日常支出整理器</h2><p class="lead">選一個與網路工程完全無關的問題，驗證方法是否真的通用。以下是可直接操作的離線示範工具（資料純屬教學假例，不是理財建議）。</p>
 <div class="figure"><span class="figure-title">圖 10　案例 IPO：由人工記錄到可核對結果</span><div class="flow"><div class="node"><b>輸入</b><small>每行分類,金額</small></div><span class="arrow">→</span><div class="node"><b>驗證</b><small>格式、範圍、筆數</small></div><span class="arrow">→</span><div class="node"><b>計算</b><small>逐類與全部加總</small></div><span class="arrow">→</span><div class="node active"><b>輸出</b><small>總額、筆數、各類小計</small></div></div><div class="down">↳ 任一列錯誤</div><div class="node warn"><b>指出行號並停止；清除舊結果</b></div></div>
@@ -2325,6 +2325,9 @@ const currentPages={home:'home',wizard:'wizard',learn:'model',practice:'quicksta
 const stage=document.getElementById('stageContent');
 const getGroup=id=>Object.keys(groups).find(g=>groups[g].includes(id));
 let currentPage='';
+const readingPositions=new Map();
+let readingRestoreToken=0;
+try{history.scrollRestoration='manual';}catch{}
 const visitedLearn=new Set();
 let proMode=false;
 function updateLearnProgress(){
@@ -2347,6 +2350,9 @@ function setProMode(enabled, saveNow=true){
 function show(id,write=true){
  if(!getGroup(id)||id==='enterprise'&&!proMode)id='home';
  const group=getGroup(id);
+ const restoreToken=++readingRestoreToken;
+ const position=id===currentPage?{top:stage.scrollTop,left:stage.scrollLeft}:readingPositions.get(id)||{top:0,left:0};
+ if(currentPage&&currentPage!==id)readingPositions.set(currentPage,{top:stage.scrollTop,left:stage.scrollLeft});
  currentPage=id;currentPages[group]=id;
  if(group==='learn'){visitedLearn.add(id);}
  pages.forEach(p=>p.hidden=p.id!==id);
@@ -2356,7 +2362,8 @@ function show(id,write=true){
  updateLearnProgress();
 
  if(write&&location.hash!=='#'+id)history.pushState(null,'','#'+id);
- stage.scrollTop=0;stage.scrollLeft=0;
+ stage.scrollTop=position.top;stage.scrollLeft=position.left;
+ if(!write)requestAnimationFrame(()=>requestAnimationFrame(()=>{if(restoreToken===readingRestoreToken&&currentPage===id){stage.scrollTop=position.top;stage.scrollLeft=position.left;}}));
  if(id==='enterprise')refreshWin();
  el('printPrompt').hidden=!(['prompt','enterprise'].includes(id)||id==='wizard'&&Wizard.getState().metadata.currentStep===5);
  if(group==='learn'&&window.studioProject)window.studioProject.schedule();
@@ -2374,6 +2381,7 @@ document.addEventListener('click',e=>{
 });
 function onLocation(){
  const id=location.hash.slice(1)||'home';
+ if(id===currentPage)return;
  if(id==='enterprise'&&!proMode){try{history.replaceState(null,'','#home');}catch{}show('home',false);return;}
  show(id,false);
 }
@@ -2552,6 +2560,7 @@ const Wizard=(()=>{
  const reqLabels={input:'輸入',sample:'合成樣本',rules:'處理規則',output:'輸出',limits:'限制及不做'};
  const mandatoryCases=['N01','E01','B01'];
  const caseLabel=id=>({N01:'正常案例',E01:'錯誤案例',B01:'邊界案例'}[id]||'補充案例');
+ const statusLabel=value=>({PENDING:'待驗證（PENDING）',PASS:'已通過（PASS）',FAIL:'未通過（FAIL）',NOT_APPLICABLE:'不適用（NOT_APPLICABLE）'}[value]||value);
  const blankCase=id=>({id,description:'',input:'',expected:'',actual:'',status:'PENDING',evidence:'',notApplicableReason:''});
  function defaultCases(){return mandatoryCases.map(blankCase);}
  function validateReqShape(c){
@@ -2615,7 +2624,7 @@ const Wizard=(()=>{
  function renderReqStatus(){
   const z=requirementContract(state),box=get('wizReqContract');
   box.classList.toggle('wizard-error',!z.ok);
-  box.textContent=z.ok?'需求欄位及測試設計完整（實測狀態另見 W06）。':'待補：'+z.errors.length+' 項。'+z.errors.map(x=>'\n• '+x.message).join('');
+  box.textContent=z.ok?'需求欄位及測試設計完整（實測狀態另見第 6 步）。':'待補：'+z.errors.length+' 項。'+z.errors.map(x=>'\n• '+x.message).join('');
   get('wizAddFeature').disabled=state.requirement.features.length>=50;
   get('wizAddCase').disabled=state.verification.cases.length>=30;
  }
@@ -2661,7 +2670,7 @@ const Wizard=(()=>{
   for(const c of state.verification.cases){
    const group=document.createElement('fieldset');group.className='wiz-case';
    const leg=document.createElement('legend');leg.textContent=c.id+' '+caseLabel(c.id);group.append(leg);
-   const flag=document.createElement('p');flag.className='caption';flag.textContent=c.status==='NOT_APPLICABLE'?'NOT_APPLICABLE（設計不適用，非實測通過）':'測試設計（實測狀態另見 W06）';group.append(flag);
+   const flag=document.createElement('p');flag.className='caption';flag.textContent=c.status==='NOT_APPLICABLE'?'設計不適用（NOT_APPLICABLE，非實測通過）':'測試設計（實測狀態另見 W06）';group.append(flag);
    if(c.id!=='N01'){
     const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=c.status==='NOT_APPLICABLE'?'恢復待測':'標記不適用';b.onclick=()=>{changeCase(c.id,'status',c.status==='NOT_APPLICABLE'?'PENDING':'NOT_APPLICABLE');renderRequirements();};group.append(b);
    }
@@ -2674,7 +2683,7 @@ const Wizard=(()=>{
  }
  function renderPrompt(){
   const z=promptContract(state),box=get('wizPromptContract');box.classList.toggle('wizard-error',!z.ok);
-  box.textContent=z.ok?'契約完整；可產生本輪提示詞。'+z.warnings.map(x=>'\nWARNING — '+x).join(''):'ERROR — '+z.errors.map(x=>x.message).join('\nERROR — ');
+  box.textContent=z.ok?'需求與設定完整；可產生本輪提示詞。'+z.warnings.map(x=>'\n提醒 — '+x).join(''):'需修正 — '+z.errors.map(x=>x.message).join('\n需修正 — ');
   get('wizPromptStage').value=state.collaboration.stage;
   const isCode=['mvp','ui'].includes(state.collaboration.stage);
   get('wizDeliveryTitle').textContent=isCode?'本輪要求程式；仍須等待 AI 交付並人工核對':'本輪先整理或核對；不代表已取得程式碼';
@@ -2771,7 +2780,7 @@ const Wizard=(()=>{
  function updateActual(k,v){
   if(typeof v!=='string'||v.length>20000||state.collaboration[k]===v)return;
   state.collaboration[k]=v;if(k==='baselineVersion')invalidateAcceptance(state);
-  markChanged(6);syncActualStatus();status(k==='baselineVersion'?'基準版本已更新；先前 PASS／FAIL 已回到 PENDING，請重新實測。':'除錯資料已更新；若原已確認完成，請重新核對。');dirty();
+  markChanged(6);syncActualStatus();status(k==='baselineVersion'?'基準版本已更新；先前已通過／未通過項目已回到待驗證，請重新實測。':'除錯資料已更新；若原已確認完成，請重新核對。');dirty();
  }
  function updateCaseActual(id,k,v){
   const x=state.verification.cases.find(y=>y.id===id);if(!x||x.status==='NOT_APPLICABLE'||typeof v!=='string'||v.length>20000||x[k]===v)return;
@@ -2792,20 +2801,22 @@ const Wizard=(()=>{
   const parent=get('wizActualCases');parent.replaceChildren();
   for(const x of state.verification.cases){
    const g=document.createElement('fieldset');g.className='wiz-case';const l=document.createElement('legend');l.textContent=x.id+' '+caseLabel(x.id);g.append(l);
-   const p=document.createElement('pre');p.className='wiz-contract';p.textContent=x.status==='NOT_APPLICABLE'?'NOT_APPLICABLE — '+x.notApplicableReason:'情境：'+x.description+'\n輸入／前置：'+x.input+'\n已知預期結果：'+x.expected;g.append(p);
+   const p=document.createElement('pre');p.className='wiz-contract';p.textContent=x.status==='NOT_APPLICABLE'?'不適用（NOT_APPLICABLE）— '+x.notApplicableReason:'情境：'+x.description+'\n輸入／前置：'+x.input+'\n已知預期結果：'+x.expected;g.append(p);
    if(x.status!=='NOT_APPLICABLE'){
     g.append(makeInput('wizActual_'+x.id+'_actual','實際結果（與上述預期比對）',x.actual,20000,v=>updateCaseActual(x.id,'actual',v)),makeInput('wizActual_'+x.id+'_evidence','實測證據（例如去識別輸出、畫面描述或檔名）',x.evidence,20000,v=>updateCaseActual(x.id,'evidence',v)));
-    const a=document.createElement('label'),sel=document.createElement('select');sel.id='wizActual_'+x.id+'_status';a.setAttribute('for',sel.id);a.textContent='人工判定';for(const value of ['PENDING','PASS','FAIL']){const o=document.createElement('option');o.value=value;o.textContent=value;sel.append(o);}sel.value=x.status;sel.onchange=()=>chooseActualStatus(x.id,sel.value);g.append(a,sel);
-   }else{const note=document.createElement('p');note.textContent='不適用不是 PASS；若需修改範圍，返回 W04。';g.append(note);}
+    const a=document.createElement('label'),sel=document.createElement('select');sel.id='wizActual_'+x.id+'_status';a.setAttribute('for',sel.id);a.textContent='人工判定';for(const value of ['PENDING','PASS','FAIL']){const o=document.createElement('option');o.value=value;o.textContent=statusLabel(value);sel.append(o);}sel.value=x.status;sel.onchange=()=>chooseActualStatus(x.id,sel.value);g.append(a,sel);
+   }else{const note=document.createElement('p');note.textContent='不適用不是通過；若需修改範圍，請返回第 4 步。';g.append(note);}
    parent.append(g);
   }
   renderW06Status();
  }
  function renderW06Status(){
   const s=counts(state),z=acceptanceContract(state),d=debugContract(state);
-  get('wizAcceptanceStatus').textContent='PASS='+s.PASS+'；FAIL='+s.FAIL+'；PENDING='+s.PENDING+'；NOT_APPLICABLE='+s.NOT_APPLICABLE+'\n'+(state.metadata.confirmedThrough===6?'已由使用者確認完成（非正式發布）。':z.ok?'已具備人工驗收條件，請按「確認完成」。':'尚未完成；請依實測補足。');
+  get('wizAcceptanceStatus').textContent='已通過（PASS）='+s.PASS+'；未通過（FAIL）='+s.FAIL+'；待驗證（PENDING）='+s.PENDING+'；不適用（NOT_APPLICABLE）='+s.NOT_APPLICABLE+'\n'+(state.metadata.confirmedThrough===6?'已由使用者確認完成（非正式發布）。':z.ok?'已具備人工驗收條件，請按「確認完成」。':'尚未完成；請依實測補足。');
   for(const id of ['wizSaveAcceptance','wizPrintAcceptance'])get(id).disabled=w06Prerequisite(state).length>0;
-  get('wizDebugStatus').textContent=d.ok?'除錯契約完整；請人工核對敏感資料後輸出。':d.errors.map(x=>x.message).join('\n');
+  const hasDebug=Object.keys(actualFields).some(k=>k!=='baselineVersion'&&state.collaboration[k].trim());
+  get('wizDebugSummaryNote').textContent=hasDebug?'除錯協作為選填；已有填寫內容，可展開核對。收合不會清除內容，也不代表問題已修好。':'除錯協作為選填；沒有異常可略過，不必填寫不存在的錯誤，不影響實測與完成確認。';
+  get('wizDebugStatus').textContent=d.ok?'除錯資料完整；請核對敏感資料後再輸出。':hasDebug?'若要產生除錯提示詞，請補齊以下資料：\n'+d.errors.map(x=>x.message).join('\n'):'目前未填寫異常；沒有問題時可略過本區。若需要 AI 協助除錯，再填寫錯誤、重現步驟、預期與實際結果。';
   get('wizDebugPreview').value=d.ok?debugText(state):'';
   for(const id of ['wizCopyDebug','wizSaveDebugTxt','wizSaveDebugMd','wizPrintDebug','wizTransferDebug'])get(id).disabled=!d.ok;
  }
@@ -2901,8 +2912,8 @@ const Wizard=(()=>{
   get('wizardProgress').value=m.confirmedThrough;
   get('wizStepStatus1').textContent=m.confirmedThrough>=1?'已確認需求':m.currentStep===1?'目前步驟':'待確認';
   get('wizStepStatus2').textContent=m.confirmedThrough>=2?'已確認需求':m.currentStep===2?'目前步驟':'待確認';
-  get('wizStepStatus3').textContent=m.confirmedThrough>=3?'已確認契約':m.currentStep===3?'目前步驟':'待確認';
-  get('wizStepStatus4').textContent=m.confirmedThrough>=4?'已確認 IPO':m.currentStep===4?'目前步驟':'待確認';
+  get('wizStepStatus3').textContent=m.confirmedThrough>=3?'已確認設定':m.currentStep===3?'目前步驟':'待確認';
+  get('wizStepStatus4').textContent=m.confirmedThrough>=4?'已確認輸入／規則／結果':m.currentStep===4?'目前步驟':'待確認';
   get('wizStepStatus6').textContent=m.confirmedThrough===6?'人工驗收已確認':m.currentStep===6?'目前步驟':'待確認';
   get('wizStepStatus5').textContent=m.confirmedThrough>=5?'已確認提示詞':m.currentStep===5?'目前步驟':'待確認';
   const tech=state.technology;get('wizSummaryTrack').textContent=tech.track?(techLabels.track[tech.track]+(tech.form?'／'+techLabels.form[tech.form]:'')+(m.confirmedThrough>=3?'（已確認）':'（待確認）')):'尚未選定';
@@ -2961,7 +2972,7 @@ const Wizard=(()=>{
    }
   }
   m.currentStep=target;render({focus:true});
-  status(target===6?'依指定環境執行、填寫實測，必要時產生除錯提示詞；由使用者確認完成。':target===5?'確認本輪階段及提示詞，必要時複製、下載、列印或明確帶入。':target===4?'請填寫必要功能、IPO、限制及測試設計。':target===3?'請明確選擇技術軌道及六項契約；ERROR 必須修正，WARNING 請人工核對。':target===1?'請確認任務類別、名稱及目標。':'請確認問題、使用者與執行環境。');dirty();return true;
+  status(target===6?'依指定環境執行、填寫實測，必要時產生除錯提示詞；由使用者確認完成。':target===5?'確認本輪階段及提示詞，必要時複製、下載、列印或明確帶入。':target===4?'請填寫必要功能、IPO、限制及測試設計。':target===3?'請核對目標軌道與基本設定；「需修正」項目完成後才能繼續，「提醒」需人工核對。':target===1?'請確認任務類別、名稱及目標。':'請確認問題、使用者與執行環境。');dirty();return true;
  }
  function loadExample(){
   const ex=examples[state.metadata.category];if(!ex)return false;
@@ -5538,10 +5549,10 @@ window.studioRelease=V3Release;
  const home=get('home');home.querySelector('.home-paths').after(search);
  const navSearch=document.createElement('button');navSearch.type='button';navSearch.className='secondary screen-only';navSearch.id='openStudioSearch';navSearch.textContent='搜尋教材／操作';get('subnav').before(navSearch);
  navSearch.onclick=()=>{window.studioNavigate('home');get('studioSearch').focus();};
- const keywords={ai:'怎麼使用 AI 新對話 聊天 貼提示詞 隱私 不要貼 截斷 分段 複製',quickstart:'存檔 UTF-8 編碼 副檔名 F12 Console 主控台 排錯 下載 資料夾 Ctrl J Downloads',workshop:'支出 10 分鐘 跟做 金額 格式 Tab 常見輸入錯誤',enterprise:'PowerShell 執行 ps1 執行政策',glossary:'契約 IPO PENDING ERROR WARNING 名詞 白話',wizard:'需求 精靈 技術 設定 輸入 處理 結果'};
- const index=[...stage.children].filter(n=>n.tagName==='SECTION').map(page=>({id:page.id,title:page.querySelector('h2')?.textContent||page.id,text:[...page.querySelectorAll('h2,h3,h4')].filter(n=>!n.closest('#developerPanel')).map(n=>n.textContent).join(' ')+' '+(keywords[page.id]||'')}));
+ const keywords={ai:'怎麼使用 AI 新對話 聊天 貼提示詞 隱私 不要貼 截斷 分段 分段輸出 複製 複製失敗 無法複製 剪貼簿',quickstart:'存檔 另存新檔 另存 記事本 UTF-8 UTF8 編碼 亂碼 副檔名 F12 Console 主控台 排錯 下載 下載位置 下載資料夾 找不到下載 檔案在哪裡 資料夾 Ctrl J Downloads',workshop:'支出 10 分鐘 跟做 金額 格式 Tab 常見輸入錯誤 半形數字 全形數字 千分位 貨幣符號 NT$ 100元 輸入格式',enterprise:'PowerShell 執行 ps1 執行政策',glossary:'契約 IPO PENDING ERROR WARNING 名詞 白話',wizard:'需求 精靈 技術 設定 輸入 處理 結果 除錯協作 待驗證 已通過 未通過 不適用'};
+ const index=[...stage.children].filter(n=>n.tagName==='SECTION').map(page=>({id:page.id,title:page.querySelector('h2')?.textContent||page.id,text:[...page.querySelectorAll('h2,h3,h4,figcaption,.figure-title')].filter(n=>!n.closest('#developerPanel')).map(n=>n.textContent).join(' ')+' '+(keywords[page.id]||'')}));
  const input=get('studioSearch'), results=get('studioSearchResults');
- function searchNow(){const q=input.value.trim().toLocaleLowerCase();results.replaceChildren();if(!q){get('studioSearchStatus').textContent='';return;}const terms=q.split(/\s+/);const found=index.filter(x=>(x.id!=='enterprise'||get('toggleProMode').checked)&&terms.every(t=>x.text.toLocaleLowerCase().includes(t))).slice(0,21);get('studioSearchStatus').textContent=found.length?'找到 '+found.length+' 個章節。':'找不到章節，請試較短關鍵字，例如「存檔」。';for(const item of found){const a=document.createElement('a');a.href='#'+item.id;a.textContent=item.title;a.onclick=e=>{e.preventDefault();e.stopPropagation();window.studioNavigate(item.id);stage.focus();};results.append(a);}}
+ function searchNow(){const q=input.value.trim().normalize('NFKC').toLocaleLowerCase();results.replaceChildren();if(!q){get('studioSearchStatus').textContent='';return;}const terms=q.split(/\s+/);const found=index.filter(x=>(x.id!=='enterprise'||get('toggleProMode').checked)&&terms.every(t=>x.text.normalize('NFKC').toLocaleLowerCase().includes(t))).slice(0,21);get('studioSearchStatus').textContent=found.length?'找到 '+found.length+' 個章節。':'找不到章節，請試較短關鍵字，例如「存檔」。';for(const item of found){const a=document.createElement('a');a.href='#'+item.id;a.textContent=item.title;a.onclick=e=>{e.preventDefault();e.stopPropagation();window.studioNavigate(item.id);stage.focus();};results.append(a);}}
  input.addEventListener('input',searchNow);get('toggleProMode').addEventListener('change',searchNow);
  const completed=new Set(), learn=['model','problem','choice','architecture','process','ai','cases','vibe','glossary'];
  const summary=document.createElement('p');summary.id='manualReadingProgress';summary.className='caption';get('learnProgressBox').append(summary);
