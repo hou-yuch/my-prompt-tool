@@ -246,12 +246,21 @@ footer{flex:none;background:#fff;border-top:1px solid var(--line);padding:5px 15
 #developerHistory{margin:16px 0}#developerHistory>summary{font-weight:700;cursor:pointer}
 #v3GateStatus{font-weight:700;overflow-wrap:anywhere}
 @media print{#developerPanel,#maintenanceSettings{display:none!important}}
+/* Beginner navigation and illustrations */
+.workspace-settings{margin-top:14px;min-width:0}.workspace-settings>summary{cursor:pointer;font-weight:700;color:var(--navy);font-size:14px;padding:6px 0}
+@media(max-width:1000px){.studio-nav{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;max-height:210px;overflow:auto}.studio-nav #subnav{min-width:0;overflow-x:auto}.studio-nav #subnav a{flex:none}#openStudioSearch{justify-self:start;white-space:nowrap}.workspace-settings{width:100%;margin-top:0;white-space:normal}.workspace-settings .nav-box{margin-top:5px;white-space:normal}}
+.skip-main{position:fixed;top:8px;left:8px;z-index:10000;transform:translateY(-180%);padding:10px 16px;background:#fff;color:#143c50;border:3px solid #087c76;border-radius:6px}.skip-main:focus{transform:none}
+.studio-search{max-width:1350px;margin:12px auto;padding:12px 16px;border:1px solid var(--line);border-radius:9px;background:#f8fbfb}.studio-search input{max-width:600px}.search-results{max-height:260px;overflow:auto;display:flex;gap:8px;flex-wrap:wrap}.search-results a{padding:7px 10px;border:1px solid var(--line);background:white;border-radius:5px}.search-results a:focus{outline:3px solid #e6a13f}
+.guide-window{max-width:760px;border:2px solid #adc8d0;border-radius:10px;overflow:hidden;background:#fff;margin:14px 0}.guide-title{padding:8px 14px;background:#143c50;color:#fff;font-weight:700}.guide-body{padding:16px;display:grid;gap:12px}.guide-field{display:grid;grid-template-columns:100px 1fr;gap:10px;align-items:center}.guide-value{border:2px solid #087c76;padding:6px 10px;background:#e8f6f3;color:#172d3b;overflow-wrap:anywhere}.guide-tabs{display:flex;flex-wrap:wrap;gap:8px}.guide-tabs span{padding:5px 10px;border:1px solid #cad9dd}.guide-tabs .guide-active{border:2px solid #087c76;background:#e8f6f3;font-weight:700}.guide-error{padding:12px;background:#fff3e0;color:#7a3217;border-left:4px solid #9a531b}.beginner-note{background:#e8f6f3;padding:12px;border-radius:7px}.reading-check{margin:18px 0;padding:12px;border:1px solid #adc8d0;border-radius:8px}.reading-check input{width:20px;height:20px;accent-color:#087c76}.reading-check label{display:flex;gap:10px;align-items:center}
+@media(max-width:600px){.guide-field{grid-template-columns:1fr}.studio-search{margin:8px 0;padding:10px}}
+@media(prefers-reduced-motion:reduce){html,body,#stageContent{scroll-behavior:auto!important}*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{.studio-search,.skip-main,.reading-check{display:none!important}.guide-window{break-inside:avoid}}
 </style>
 </head>
 <body>
+<a class="skip-main screen-only" id="skipMain" href="#stageContent">跳到主要內容</a>
 <header class="studio-header"><div class="brand"><div class="brand-icon" aria-hidden="true">AI</div><div><h1>AI 工具開發工作台</h1><span>初學者友善 × Windows／Web 雙軌專業版 · V3.0.1</span></div></div><nav class="mode-menu" aria-label="主要模式"><a href="#home" data-mode="home">總覽</a><a href="#model" data-mode="learn">教材學習</a><a href="#quickstart" data-mode="practice">實作演練</a><a href="#wizard" data-mode="wizard">開發精靈</a><a href="#prompt" data-mode="general">通用提示詞</a><a href="#quality" data-mode="verify">測試與驗收</a><a href="#enterprise" id="proMenu" data-mode="windows" hidden>專業工作台（PS／Web）</a></nav><div class="print-controls"><button id="print" class="secondary print-page">列印本章／目前頁</button><button id="printAll" class="secondary print-page">完整教材</button><button id="printPrompt" class="secondary print-page" hidden>列印提示詞</button></div></header><div class="shell"><nav class="nav studio-nav" aria-label="目前模式的頁面"><strong id="modeTitle">總覽</strong><div id="subnav"><a href="#home" data-group="home">工作台首頁</a><a href="#model" data-group="learn">第 1 章｜通用開發模型</a><a href="#problem" data-group="learn">第 2 章｜問題與需求</a><a href="#choice" data-group="learn">第 3 章｜技術選擇</a><a href="#architecture" data-group="learn">第 4 章｜六層架構</a><a href="#process" data-group="learn">第 5 章｜八階段流程</a><a href="#ai" data-group="learn">第 6 章｜AI 協作</a><a href="#cases" data-group="learn">第 7 章｜跨領域案例</a><a href="#vibe" data-group="learn">第 8 章｜Vibe Coding 比較</a><a href="#glossary" data-group="learn">第 9 章｜名詞白話翻譯表</a><a href="#quickstart" data-group="practice">實作 1｜0→1 存檔與排錯</a><a href="#workshop" data-group="practice">實作 2｜支出工具實作</a><a href="#rescue" data-group="practice">實作 3｜AI 翻車急救卡</a><a href="#caseLibrary" data-group="practice">實作 4｜實戰案例庫</a><a href="#course" data-group="practice">實作 5｜教育訓練與工作單</a><a href="#wizard" data-group="wizard">初學者開發精靈</a><a href="#prompt" data-group="general">通用提示詞工作台</a><a href="#quality" data-group="verify">品質 1｜測試、除錯與發布</a><a href="#class" data-group="verify">品質 2｜教學與發布驗收</a><a href="#quiz" data-group="verify">品質 3｜觀念隨堂檢核</a><a href="#enterprise" data-group="windows" hidden>專業工作台（PS／Web）</a></div><div id="learnProgressBox" class="learn-progress" hidden><span id="learnProgressText">學習進度：0 / 9 章</span><progress id="learnProgressBar" max="9" value="0"></progress></div>
-<div class="nav-box">
-  <strong>工作台設定</strong>
+<details class="workspace-settings" id="workspaceSettings" open><summary>工作台設定與備份（選用）</summary><div class="nav-box">
   <label class="nav-toggle" title="勾選後顯示頂部專業選單、首頁進階入口及通用需求卡帶入按鈕；取消只隱藏工作台，不清除專案資料。"><input type="checkbox" id="toggleProMode" aria-controls="proMenu proDrawer winSend">顯示專業工作台（PS／Web）</label>
   <details id="maintenanceSettings"><summary>進階維護（選用）</summary>
 <label class="nav-toggle" title="僅顯示工作台本身的版本測試與歷史驗收；每次重新開啟預設關閉。"><input type="checkbox" id="toggleDeveloperMode" aria-controls="developerPanel openDeveloperTools">顯示開發者驗證</label>
@@ -266,13 +275,13 @@ footer{flex:none;background:#fff;border-top:1px solid var(--line);padding:5px 15
 </details>
   <p class="caption">清除只移除本機資料；重設專案在專業工作台。舊版草稿不會自動遷移。</p><div id="draftStatus" role="status" style="margin-top:4px;line-height:1.45">草稿系統初始化中…</div>
   <button type="button" id="clearDraftBtn" class="secondary nav-mini-btn">清除本機草稿（保留畫面）</button>
-</div></nav><main id="stageContent" tabindex="-1">
-<section id="home"><div class="home-intro"><div><p class="home-kicker">AI 協作開發 · 零基礎也能上手</p><h2>從日常問題，到可驗證的工具</h2><p class="lead">第一次接觸 AI 工具開發，建議從教材及實作演練開始；已有明確開發需求，則可直接進入開發精靈，不必先讀完所有教材。</p></div></div>
+</div></details></nav><main id="stageContent" tabindex="-1">
+<section id="home"><div class="home-intro"><div><p class="home-kicker">AI 協作開發 · 零基礎也能上手</p><h2>從日常問題，到可驗證的工具</h2><p class="lead">第一次接觸？先用約 10 分鐘跟做支出工具，看到結果再學原理。已有需求可直接進入開發精靈；教材可隨時查閱，不必先讀完。</p></div></div>
 <div class="home-paths" aria-label="選擇開始方式">
-  <article class="home-path home-path-learn"><h3>第一次學習</h3><p>先認識工具開發基本觀念，再依範例動手操作，之後用開發精靈完成自己的工具。</p><p class="path-order">教材學習 → 實作演練／案例庫 → 開發精靈 → 人工驗收</p><a class="primary-link" id="startLearning" href="#model">開始教材學習 →</a></article>
+  <article class="home-path home-path-learn"><h3>第一次使用｜10 分鐘跟做</h3><p>先操作一個已完成的小工具，核對答案、試一次錯誤，再學會存檔與排錯。時間為建議，可依自己的速度進行。</p><p class="path-order">試玩工具 → 核對答案 → 存檔與排錯 → 建立自己的工具</p><a class="primary-link" id="startLearning" href="#workshop">開始跟做支出工具 →</a><p><a href="#model">想先學原理？從教材第 1 章開始</a></p></article>
   <article class="home-path home-path-wizard"><h3>已有開發需求</h3><p>從自己的任務開始，直接完成六步開發精靈；需要時可隨時返回教材或實作指南。</p><p class="path-order">任務 → 需求 → 技術 → 功能／測試設計 → 提示詞 → AI 協作與人工驗收</p><a class="primary-link" id="startWizard" href="#wizard">啟動開發精靈 →</a></article>
 </div>
-<div class="quickstart-banner"><div><h3>實作演練｜5 分鐘新手起飛（選用）</h3><p>教材學習後可以開始跟做，也可以先快速體驗。先學會將 AI 程式碼存成網頁，再試玩離線支出整理器；遇到問題使用急救卡，完成後進入開發精靈。</p></div><div class="actions"><a class="primary-link" href="#quickstart">1. 0→1 存檔與排錯</a><a class="primary-link" style="background:#143c50" href="#workshop">2. 試玩支出工具</a><a class="primary-link" style="background:#9a531b" href="#rescue">3. AI 翻車急救卡</a><a class="primary-link" href="#caseLibrary">4. 實戰案例庫</a></div></div>
+<div class="quickstart-banner"><div><h3>新手跟做路線｜約 10 分鐘</h3><p>先在支出整理器按「統計支出」看到 350 元，接著試零值與錯誤範例；再按存檔圖解操作。需要原理時回教材，需要自己的工具時進入精靈。</p></div><div class="actions"><a class="primary-link" href="#quickstart">1. 0→1 存檔與排錯</a><a class="primary-link" style="background:#143c50" href="#workshop">2. 試玩支出工具</a><a class="primary-link" style="background:#9a531b" href="#rescue">3. AI 翻車急救卡</a><a class="primary-link" href="#caseLibrary">4. 實戰案例庫</a></div></div>
 <p><a href="#course">教師／自學者：教育訓練與工作單 →</a></p><div class="mode-cards home-support">
 <a class="mode-card" href="#quickstart"><span class="mode-icon">🧪</span><h3>實作演練 <span class="badge">動手做</span></h3><p>0→1 存檔與 F12 排錯、離線支出實作、5 張 AI 翻車急救卡、12 案及教育訓練工作單。</p><span class="mode-action">開始實作 →</span></a>
 <a class="mode-card" href="#prompt"><span class="mode-icon">✎</span><h3>通用提示詞</h3><p>輔助工具（非必經步驟）：內建 5 種日常範本，可產生八階段提示詞。</p><span class="mode-action">建立需求卡 →</span></a>
@@ -284,7 +293,7 @@ footer{flex:none;background:#fff;border-top:1px solid var(--line);padding:5px 15
 <a class="mode-card" href="#enterprise" id="openWebFromHome" data-enter-track="web"><span class="mode-icon">🌐</span><h3>Web 開發軌道 <span class="badge">離線 HTML / 企業全端</span></h3><p>支援「離線單檔 HTML（免安裝）」與「現代前端／全端 Web 應用（React 19 / Vue 3.5 / ASP.NET Core / FastAPI）」新專案與 F12 除錯。</p><span class="mode-action">開啟 Web 軌道 →</span></a>
 </div>
 </details><div class="figure"><span class="figure-title">新手建議學習路徑（不強制）</span><div class="flow"><div class="node active"><b>教材學習</b><small>建立開發觀念</small></div><span class="arrow">→</span><div class="node"><b>實作演練</b><small>跟做、存檔與除錯</small></div><span class="arrow">→</span><div class="node"><b>開發精靈</b><small>W01～W05 建立需求與提示詞</small></div><span class="arrow">→</span><div class="node"><b>測試與驗收</b><small>W06 實測、除錯及人工確認</small></div></div><p class="caption">通用提示詞為輔助工具；進階需求需使用專業工作台時，請勾選左側設定或由精靈明確確認進入。切換不會清除專案。</p></div></section><section id="wizard" hidden aria-labelledby="wizardHeading">
-  <div class="page-heading"><h2 id="wizardHeading">初學者開發精靈</h2><p>已有開發需求可直接開始；第一次學習可先看 <a href="#model">教材</a> 及 <a href="#quickstart">實作演練</a>。六步流程：任務定義、需求分析、技術選型、功能與測試設計、提示詞生成、AI 協作與人工驗收。</p></div>
+  <div class="page-heading"><h2 id="wizardHeading">初學者開發精靈</h2><p>已有開發需求可直接開始；第一次使用可先<a href="#workshop">跟做支出工具</a>，需要時查閱<a href="#model">教材</a>。六步流程：任務定義、需求分析、技術選型、功能與測試設計、提示詞生成、AI 協作與人工驗收。</p></div>
   <div class="wizard-progress-row"><div><strong id="wizardStepText">步驟 1 / 6</strong><span id="wizardProgressText">　已確認 0 / 6 步驟</span></div><progress id="wizardProgress" max="6" value="0" aria-label="已確認步驟數"></progress></div>
   <div class="wizard-layout">
     <nav class="wizard-steps" aria-label="精靈步驟">
@@ -325,10 +334,11 @@ footer{flex:none;background:#fff;border-top:1px solid var(--line);padding:5px 15
         <p class="caption">請使用合成例子，勿輸入實際密碼、API Key、個人資料或機敏日誌。</p>
       </div>
       <div class="wizard-pane" id="wizardPane3" hidden>
-  <h3 tabindex="-1">技術選型與相容性檢核</h3>
-  <div class="wiz-recommendation"><b>選型建議（依任務內容的規則判斷）</b><p id="wizRecommendation" aria-live="polite"></p><p class="caption">僅供參考，不會自動選擇技術或呼叫 AI。若判斷與實際情境不符，請依實際需求選擇。</p></div>
+  <h3 tabindex="-1">第 3 步｜選擇工具在哪裡使用</h3><p class="beginner-note">只整理手動輸入、檔案或表格？先考慮 Web（離線網頁）。需要讀取 Windows 系統資料？選 PowerShell。選定後會填入 4 項基本設定；再選命令列／視窗或單一網頁即可核對下一步。基本方案以外的需求可展開「進階需求」。</p><p>名詞小抄：相依性＝需要另外安裝什麼；封裝／部署＝用什麼檔案交付；相容性檢核＝確認選項能一起使用。建議僅供參考，仍需你確認需求。</p>
+  <div class="wiz-recommendation"><b>選型建議（依任務內容的規則判斷）</b><p id="wizRecommendation" aria-live="polite"></p><p class="caption">不會代選軌道或呼叫 AI；選定軌道後會填入基本設定供你核對。若建議與實際情境不符，請依實際需求選擇。</p></div>
   <label for="wizTechTrack">目標軌道（必選）</label>
   <select id="wizTechTrack"><option value="">請選擇 Windows 或 Web</option><option value="ps">Windows PowerShell（本機系統工具）</option><option value="web">Web（瀏覽器工具）</option></select>
+  <div class="screen-only"><label for="wizShowAdvanced"><input type="checkbox" id="wizShowAdvanced"> 顯示進階選項（WPF、EXE、登入及外部相依等）</label></div>
   <div id="wizTechOptions" hidden>
     <label for="wizTechForm">執行形式（必選）</label>
     <select id="wizTechForm">
@@ -346,11 +356,11 @@ footer{flex:none;background:#fff;border-top:1px solid var(--line);padding:5px 15
     <select id="wizTechPackaging"><option value="">請選擇部署方式</option><option data-tech-track="ps" value="ps1">獨立 .ps1</option><option data-tech-track="ps" value="bat">BAT 啟動 .ps1（不自動變更執行政策）</option><option data-tech-track="ps" value="exe">EXE（需另行確認建置依賴；進階）</option><option data-tech-track="web" value="html">單一 .html 雙擊開啟</option><option data-tech-track="web" value="hosted">網站／伺服器部署（進階）</option></select>
   </div>
   <div id="wizTechContract" class="wiz-contract" aria-live="polite"></div>
-  <p class="caption">ERROR 阻擋下一步；WARNING 提醒需人工核對，並非已測試相容。通過只代表選項契約一致。</p>
+  <p class="caption">「需修正」會阻擋下一步；「提醒」需人工核對。選項一致只表示設定沒有已知衝突，不代表程式已測試成功。</p>
   <details class="integration-map"><summary>進階需求與專業工作台</summary><p>WPF、EXE、提權、第三方模組，或多人、登入、API、伺服器等，不納入精靈基本方案。可另開對應專業新開發工作台自行規劃。此處的 W03 進階入口只切換工作區，不會帶入或覆寫專案資料；W05／W06 指定帶入另須明確確認。</p><div class="actions"><button type="button" class="secondary" id="wizOpenPs">前往 Windows 專業工作台</button><button type="button" class="secondary" id="wizOpenWeb">前往 Web 專業工作台</button></div></details>
 </div>
       <div class="wizard-pane" id="wizardPane4" hidden>
-  <h3 tabindex="-1">功能與資料需求（IPO）</h3>
+  <h3 tabindex="-1">第 4 步｜輸入、處理與結果（IPO）</h3>
   <p>逐項定義最小可用功能、輸入、處理、輸出與已知答案。IPO 及每個案例文字欄位上限 20,000 字元。未確認前不產生程式開發提示詞。</p>
   <h4>必要功能（至少一項；最多 50 項，每項 2,000 字元）</h4>
   <div id="wizFeatures" aria-label="必要功能清單"></div>
@@ -444,7 +454,7 @@ footer{flex:none;background:#fff;border-top:1px solid var(--line);padding:5px 15
 <section id="process" hidden="hidden"><h2>第 5 章｜八階段開發流程：每一步都要有成果</h2><div class="grid"><div class="box"><h4>初學者快速開發</h4><p>需求卡 → 單檔原型 → 手算對照 → 測試 → 修正。只處理低風險任務；先保留最簡單界面。</p></div><div class="box"><h4>專業工程開發</h4><p>需求契約 → 技術相容性 → 分層／函式 → 核心測試 → GUI／非同步 → 版本基準與跨環境回歸 → 人工驗收。進階工作台非初學者必經。</p></div></div><p>以小步交付取代一次生成完整程式。下列「關卡」是最低要求，不是僵化的瀑布流程；必要時可以退回修改契約。</p>
 <div class="figure"><span class="figure-title">圖 7　通用研發流程與驗收關卡</span><div class="flow"><div class="node"><b>1 問題</b><small>工作觀察</small></div><span class="arrow">→</span><div class="node"><b>2 需求</b><small>輸入與驗收</small></div><span class="arrow">→</span><div class="node"><b>3 設計</b><small>資料與流程</small></div><span class="arrow">→</span><div class="node active"><b>4 MVP</b><small>最小核心</small></div></div><div class="down">↓ 關卡 A：答案正確、可重複 ↓</div><div class="flow"><div class="node"><b>5 介面</b><small>任務導向</small></div><span class="arrow">→</span><div class="node"><b>6 測試</b><small>正常與例外</small></div><span class="arrow">→</span><div class="node"><b>7 發布</b><small>文件與版本</small></div><span class="arrow">→</span><div class="node active"><b>8 維護</b><small>回饋與迭代</small></div></div><div class="loop">關卡 B：實機驗收通過才發布。失敗 → 回到相應階段修正 → 重跑既有測試。</div></div>
 <div class="step"><div class="step-num">1</div><div><h3>觀察問題</h3><p><b>定義：</b>找出頻繁、繁瑣、易錯或需要標準化的人工工作。</p><p><b>操作：</b>親自做一遍，寫下每個步驟、花費時間、手動判斷及原始資料。</p><p><b>問 AI：</b>「根據以下人工流程，找出值得自動化的步驟，列出三項風險；先不寫程式。」</p><p><span class="tag">產出</span> 問題描述與人工基準結果。<b>延伸：</b>對比開發一次的成本與未來重複使用的價值。</p></div></div>
-<div class="step"><div class="step-num">2</div><div><h3>確認需求與範圍</h3><p><b>定義：</b>把「想要」變為能檢查真假的工作契約。</p><p><b>操作：</b>完成第 2 章六問，列出必要、延後、不做功能；準備 3 組已知答案。</p><p><b>問 AI：</b>「列出需求中的矛盾、未定義欄位與驗收案例，等我確認才進入設計。」</p><p><span class="tag">產出</span> 需求卡、測試輸入與預期結果。<b>延伸：</b>每項功能給唯一 ID，方便追蹤。</p></div></div>
+<figure class="figure"><figcaption class="figure-title">圖解 1｜記事本另存新檔（操作示意，非實機截圖；版本外觀可能不同）</figcaption><div class="guide-window"><div class="guide-title">另存新檔｜三個欄位都要確認</div><div class="guide-body"><div class="guide-field"><b>① 檔案名稱</b><span class="guide-value">mytool.html</span></div><div class="guide-field"><b>② 存檔類型</b><span class="guide-value">所有檔案 (*.*)</span></div><div class="guide-field"><b>③ 編碼</b><span class="guide-value">UTF-8</span></div><p>確認這三項 → 按「儲存」→ 到檔案總管核對完整檔名。</p></div></div></figure><figure class="figure"><figcaption class="figure-title">圖解 2｜顯示副檔名並核對（操作示意，非實機截圖；版本外觀可能不同）</figcaption><div class="guide-window"><div class="guide-title">檔案總管｜先顯示副檔名</div><div class="guide-body"><div class="guide-tabs"><span>Windows 11：檢視</span><span>顯示</span><span class="guide-active">✓ 副檔名</span></div><div class="guide-tabs"><span>Windows 10：檢視</span><span>顯示／隱藏</span><span class="guide-active">✓ 副檔名</span></div><p class="guide-value">正確：mytool.html</p><p class="guide-error">需重新另存：mytool.html.txt</p></div></div></figure><div class="step"><div class="step-num">2</div><div><h3>確認需求與範圍</h3><p><b>定義：</b>把「想要」變為能檢查真假的工作契約。</p><p><b>操作：</b>完成第 2 章六問，列出必要、延後、不做功能；準備 3 組已知答案。</p><p><b>問 AI：</b>「列出需求中的矛盾、未定義欄位與驗收案例，等我確認才進入設計。」</p><p><span class="tag">產出</span> 需求卡、測試輸入與預期結果。<b>延伸：</b>每項功能給唯一 ID，方便追蹤。</p></div></div>
 <div class="step"><div class="step-num">3</div><div><h3>設計資料與操作</h3><p><b>定義：</b>確定資料從哪裡來、如何被處理、如何顯示。</p><p><b>操作：</b>畫 IPO（Input–Process–Output）圖，訂欄位、型態、邊界、錯誤狀態與流程圖。</p><p><b>問 AI：</b>「提出最小技術選型、模組責任、資料契約、流程圖與例外分支；列出不確定的 API 及驗證方法。」</p><p><span class="tag">產出</span> 設計稿及資料契約。<b>延伸：</b>增加資料來源前先確認權限與可用性。</p></div></div>
 <div class="step"><div class="step-num">4</div><div><h3>做出最小可用核心（MVP）</h3><p><b>定義：</b>先做到一項任務從輸入到結果，不追求功能齊全。</p><p><b>操作：</b>先用合成資料驗算核心，提供可執行檔與一條啟動方式，暫時不做進階功能。</p><p><b>問 AI：</b>「只實作 F01，使用既定契約；附完整程式、執行方法、正常與錯誤測試，未執行請標明。」</p><p><span class="tag">產出</span> V0.1 可執行原型與核心測試。<b>延伸：</b>查證目標環境 API，先小規模探測。</p></div></div>
 <div class="step"><div class="step-num">5</div><div><h3>設計一般使用者操作介面</h3><p><b>定義：</b>讓人知道現在要做什麼、正在做什麼及下一步如何做。</p><p><b>操作：</b>先紙上畫面：任務選擇 → 輸入 → 執行 → 結果。簡單工具無須額外模式；複雜工具才區分一般／專業。</p><p><b>問 AI：</b>「只新增操作層；不得修改核心邏輯和測試答案。錯誤用白話顯示，保留原始明細。」</p><p><span class="tag">產出</span> V0.2 可操作原型。<b>延伸：</b>處理耗時操作的進度、停止、DPI 與窄視窗。</p></div></div>
@@ -483,10 +493,10 @@ AI：檢查是否以真假值判斷金額，改用明確型態和數值範圍；
 <ol><li>在打開你工具的瀏覽器畫面中，按下鍵盤最上排的 <b><code>F12</code></b> 鍵（筆電有時需按 <code>Fn + F12</code>），或對畫面空白處按右鍵選「檢查（Inspect）」。</li>
 <li>在彈出的面板上方點選 <b><code>Console</code>（主控台）</b> 頁籤。</li>
 <li>再點一次沒反應的按鈕，把 Console 裡跳出來的<b>紅色錯誤文字</b>整段複製（或截圖），貼到 <a href="#rescue">實作 3｜AI 翻車急救卡</a> 的第 3 張模板送回給 AI，它就能秒速定位修正！</li></ol></div></div>
-<div class="callout"><b>動手體驗：</b>現在就前往 <a href="#workshop">實作 2｜支出工具實作</a>，試用離線工具，並按下「下載完整可執行 HTML」體驗存檔雙擊開啟的感覺！</div></section>
+<figure class="figure"><figcaption class="figure-title">圖解 3｜F12 找到錯誤線索（操作示意，非實機截圖；版本外觀可能不同）</figcaption><div class="guide-window"><div class="guide-title">Edge／Chrome 開發人員工具</div><div class="guide-body"><div class="guide-tabs"><span>Elements／元素</span><span class="guide-active">① Console／主控台</span><span>Network／網路</span></div><p>② 回到工具頁，重按出問題的按鈕。</p><div class="guide-error">③ 範例錯誤：ReferenceError: exampleName is not defined<br>Tool.html:42（檔名與行號）</div><p>④ 複製實際紅字、檔名與行號，附上操作步驟；分享前移除密碼、Token、個資。這是示意錯誤，不是本工作台的執行結果。</p></div></div></figure><div class="callout"><b>動手體驗：</b>現在就前往 <a href="#workshop">實作 2｜支出工具實作</a>，試用離線工具，並按下「下載完整可執行 HTML」體驗存檔雙擊開啟的感覺！</div></section>
 <section id="workshop" hidden="hidden"><h2>實作 2｜完整演練：日常支出整理器</h2><p class="lead">選一個與網路工程完全無關的問題，驗證方法是否真的通用。以下是可直接操作的離線示範工具（資料純屬教學假例，不是理財建議）。</p>
 <div class="figure"><span class="figure-title">圖 10　案例 IPO：由人工記錄到可核對結果</span><div class="flow"><div class="node"><b>輸入</b><small>每行分類,金額</small></div><span class="arrow">→</span><div class="node"><b>驗證</b><small>格式、範圍、筆數</small></div><span class="arrow">→</span><div class="node"><b>計算</b><small>逐類與全部加總</small></div><span class="arrow">→</span><div class="node active"><b>輸出</b><small>總額、筆數、各類小計</small></div></div><div class="down">↳ 任一列錯誤</div><div class="node warn"><b>指出行號並停止；清除舊結果</b></div></div>
-<h3>操作 1　先手算，再試用工具</h3><p>餐飲 100 元、交通 50 元、餐飲 200 元。手算答案：3 筆、350 元；餐飲 300 元，交通 50 元。</p>
+<div class="callout"><b>10 分鐘跟做（建議時間）</b><ol><li>0–2 分鐘：按「統計支出」，核對 3 筆、350 元。</li><li>2–4 分鐘：按「載入零值範例」再統計，確認 0 元也是有效資料；再試錯誤範例，看行號與原因。</li><li>4–8 分鐘：下載下方「完整可執行 HTML」，依<a href="#quickstart">存檔、開啟與 F12 圖解</a>在自己的電腦試用。</li><li>8–10 分鐘：把餐飲 100 改成 1200 再統計，核對總額 1450；完成後可看<a href="#model">原理</a>或進入<a href="#wizard">開發精靈</a>。</li></ol><p>此處下載的是教學用支出工具，不是工作台本身。</p></div><h3>操作 1　先手算，再試用工具</h3><p>餐飲 100 元、交通 50 元、餐飲 200 元。手算答案：3 筆、350 元；餐飲 300 元，交通 50 元。</p>
 <div class="box"><h4>支出整理器（V0.1 教學原型）</h4><label class="field" for="expense">支出輸入：一列一筆，使用半形或全形逗號；金額只填半形非負整數</label><textarea id="expense" rows="5" spellcheck="false" aria-describedby="expenseFormatHelp">餐飲,100
 交通,50
 餐飲,200</textarea><div class="actions"><button id="calc">統計支出</button><button class="secondary" id="sample">載入正常範例</button><button class="secondary" id="zero">載入零值範例</button><button class="secondary" id="bad">載入錯誤範例</button><button class="secondary" id="clearExpense">清空</button></div><div id="expenseStatus" class="status" role="status" aria-live="polite">就緒；尚未計算。</div><div id="expenseResult" class="result" hidden><div class="grid"><div><div class="muted">有效筆數</div><div id="countExpense" class="kpi"></div></div><div><div class="muted">總額（元）</div><div id="totalExpense" class="kpi"></div></div></div><div class="table-wrap"><table><thead><tr><th>分類</th><th>筆數</th><th>小計（元）</th></tr></thead><tbody id="expenseRows"></tbody></table></div><button class="secondary" id="exportExpense">下載本次結果 JSON</button></div></div>
@@ -618,7 +628,7 @@ AI：檢查是否以真假值判斷金額，改用明確型態和數值範圍；
 <div id="developerPanel" class="screen-only developer-panel" hidden aria-labelledby="developerTitle">
 <h3 id="developerTitle" tabindex="-1">開發者驗證／版本維護（V3.0.1）</h3>
 <p>此區服務工作台維護者，不是學員必經流程。開發者模式只控制畫面，非登入或權限機制；每次重新開啟均關閉，不清除原資料，不影響專業工作台。整合自測僅供日常維護；已結案的發布驗收與個別自測皆收於歷史區，不列入教材或目前頁列印。</p>
-<div class="callout"><b>正式基準：</b>V3.0 Stable Release 於 2026-12-18 結案；使用者確認 V3-T001～T014 全數 PASS。本版 V3.0.1 僅整理維護介面與歷史紀錄，不新增功能或改變資料契約。</div>
+<div class="callout"><b>正式基準：</b>V3.0 Stable Release 於 2026-12-18 結案；使用者確認 V3-T001～T014 全數 PASS。V3.0.1 初版整理維護介面與歷史紀錄；後續加入新手跟做、教材搜尋、術語說明、操作圖解及本次閱讀勾選，既有資料契約維持不變。</div>
 <h4>長期維護原則</h4>
 <ul><li>先核對單檔 SHA-256 與版本；保留上次已驗收原檔及其 SHA-256。修正時以凍結原檔為基準，另存新版本，不覆寫已驗收檔。</li><li>相容缺陷修正使用 V3.0.x；相容功能擴充使用 V3.x；資料契約重大不相容變更須另行確認、升主版並提供遷移／回復流程。</li><li>資料契約版本仍為 2.5-05；CaseCatalog 1.0。產生完整備份前請確認敏感資訊，JSON 未加密。本版沿用四級草稿及舊版還原規則。</li><li>發布前重新執行自測、整體回歸與所列人工測試。預期值、模擬 DOM、歷史 PASS、學員分數或 AI 口頭保證均不能替代本檔實測。</li><li>若必要項 FAIL 或 PENDING，停止正式凍結；保留重現資料，修正後重測受影響及既有項目。回復舊版前先備份目前資料，使用原已驗收 HTML 與相容備份。</li></ul>
 <h3>交付檔 SHA-256 核對（當前版本）</h3><p>僅在你已有本機 HTML 檔案時使用。發布檔名為 <code>AI_TOOL_DEVELOPMENT_STUDIO_V3.0.1.html</code>；若收到的檔名為 <code>AI_TOOL_DEVELOPMENT_STUDIO_V3_0_1.html</code> 或已改名，請使用實際檔名，不必為了核對而改名。</p><ol><li>在檔案總管顯示副檔名，找到待核對的 HTML，按住 Shift 再按右鍵，選「複製路徑」（部分版本可直接按右鍵選取）。</li><li>開啟 PowerShell，執行下列指令；提示輸入路徑時貼上剛複製的完整路徑。</li></ol><pre>$htmlPath = (Read-Host '請貼上 HTML 完整路徑').Trim().Trim('&quot;')
@@ -2300,7 +2310,7 @@ function updateLearnProgress(){
  const inLearn=getGroup(currentPage)==='learn';
  box.hidden=!inLearn;
  const n=visitedLearn.size, tot=groups.learn.length;
- document.getElementById('learnProgressText').textContent='本機閱讀進度：'+n+' / '+tot+' 章';
+ document.getElementById('learnProgressText').textContent='已開啟章節（不代表讀完）：'+n+' / '+tot+' 章';
  document.getElementById('learnProgressBar').value=n;
 }
 function setProMode(enabled, saveNow=true){
@@ -2321,6 +2331,7 @@ function show(id,write=true){
  links.forEach(a=>{a.hidden=a.dataset.group!==group;if(a.getAttribute('href')==='#'+id)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  document.getElementById('modeTitle').textContent=titles[group];
  updateLearnProgress();
+
  if(write&&location.hash!=='#'+id)history.pushState(null,'','#'+id);
  stage.scrollTop=0;stage.scrollLeft=0;
  if(id==='enterprise')refreshWin();
@@ -2479,7 +2490,7 @@ const Wizard=(()=>{
  function renderTechnology(){
   const t=state.technology;
   for(const [key,id] of Object.entries(techIds)){
-   const n=get(id);for(const o of n.querySelectorAll('option[data-tech-track]')){const active=o.dataset.techTrack===t.track;o.hidden=!active;o.disabled=!active;}
+   const n=get(id);for(const o of n.querySelectorAll('option[data-tech-track]')){const active=o.dataset.techTrack===t.track;const advanced=['wpf','server','admin','auth','thirdparty','external','exe','hosted'].includes(o.value);o.hidden=!active||(advanced&&!get('wizShowAdvanced').checked&&o.value!==t[key]);o.disabled=!active;}
    n.value=t[key];
   }
   get('wizTechOptions').hidden=!t.track;
@@ -2487,13 +2498,14 @@ const Wizard=(()=>{
   const box=get('wizTechContract'),c=techContract(state);
   box.replaceChildren();
   const title=document.createElement('strong');
-  title.textContent=c.ok?'契約一致（尚待實際測試）':'ERROR：'+c.errors.length+' 項待修正';
+  title.textContent=c.ok?'設定一致（尚待實際測試）':'需修正：'+c.errors.length+' 項';
   box.classList.toggle('wizard-error',!c.ok);box.append(title);
   const list=document.createElement('ul');
-  for(const issue of c.errors){const li=document.createElement('li');li.textContent='ERROR — '+issue.message;list.append(li);}
-  for(const warning of c.warnings){const li=document.createElement('li');li.textContent='WARNING — '+warning;list.append(li);}
+  for(const issue of c.errors){const li=document.createElement('li');li.textContent='需修正 — '+issue.message;list.append(li);}
+  for(const warning of c.warnings){const li=document.createElement('li');li.textContent='提醒 — '+warning;list.append(li);}
   if(list.children.length)box.append(list);
  }
+ document.getElementById('wizShowAdvanced').addEventListener('change',renderTechnology);
  function selectTechnology(key,value){
   const t=state.technology;
   if(value===t[key])return;
@@ -4495,7 +4507,7 @@ window.studioCases=CaseLibrary;
 const Training=(()=>{
  const get=id=>document.getElementById(id), node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
  const paths=Object.freeze([
-  Object.freeze({level:'basic',name:'跟做式（Guided Practice）',audience:'零程式基礎／新手',flow:'先教材及原實作演練，再選初級案例，搭配 W01～W06。',deliver:'單一可執行工具與三類驗收'}),
+  Object.freeze({level:'basic',name:'跟做式（Guided Practice）',audience:'零程式基礎／新手',flow:'先跟做支出工具，依需要查教材，再選初級案例並搭配精靈第 1～6 步。',deliver:'單一可執行工具與三類驗收'}),
   Object.freeze({level:'intermediate',name:'任務式（Task-based）',audience:'已有基本操作能力',flow:'從中級案例開始，按既有前置契約獨立完成。',deliver:'需求、案例、程式及重測紀錄'}),
   Object.freeze({level:'advanced',name:'挑戰式（Capstone）',audience:'進階學員／資訊從業者',flow:'進階案例完成複合規則、異常與回歸；延伸任務要有新預期，不任意放寬舊規則。',deliver:'複合規則工具、異常及回歸證據、延伸測試'})
  ]);
@@ -4939,7 +4951,7 @@ const uiManualSpec=[
  ['UI-T003','在專業頁取消勾選返回首頁；瀏覽器返回／直接 #enterprise 不得自動啟用，四套專案及精靈、需求卡維持。'],
  ['UI-T004','W03 進階入口、W05 新開發帶入、W06 除錯帶入先明確確認；取消不啟用、不覆寫，確認只開指定目標。'],
  ['UI-T005','導覽依總覽、教材、實作、精靈、通用提示詞、測試與驗收、選用專業排序；所有連結可操作且無強制修課。'],
- ['UI-T006','首頁第一次學習、已有需求兩種入口指向正確；五分鐘實作、急救、六步及學習路徑說明一致。'],
+ ['UI-T006','首頁第一次學習、已有需求兩種入口指向正確；十分鐘跟做、急救、六步及學習路徑說明一致。'],
  ['UI-T007','V2.5-05 JSON／四級草稿、已保存專業設定、四組專案隔離及 W01～W06 不退化；低階不儲存敏感資料。'],
  ['UI-T008','Edge／Chrome、離線、窄視窗、縮放及列印可用；本表下載／重設獨立且未測為 PENDING。']
 ];
@@ -5472,5 +5484,28 @@ const V3Release=(()=>{
 window.studioRelease=V3Release;
 
 
+})();
+
+// Beginner aids: no new saved data, no project-field transformations.
+(()=>{
+ const get=id=>document.getElementById(id), stage=get('stageContent');
+ const compactNav=matchMedia('(max-width:1000px)');if(compactNav.matches)get('workspaceSettings').open=false;compactNav.addEventListener('change',e=>{if(e.matches)get('workspaceSettings').open=false;});
+ get('skipMain').addEventListener('click',e=>{e.preventDefault();stage.focus();stage.scrollTop=0;});
+ const search=document.createElement('div');search.className='studio-search screen-only';
+ search.innerHTML='<label for="studioSearch"><b>找教材與操作說明</b></label><input id="studioSearch" type="search" maxlength="100" placeholder="例：存檔、F12、支出、PowerShell" autocomplete="off" aria-describedby="studioSearchHint"><p id="studioSearchHint" class="caption">搜尋章節標題與操作關鍵字；不搜尋你的需求、程式碼或驗收證據。輸入不保存。</p><div id="studioSearchStatus" role="status" aria-live="polite"></div><div id="studioSearchResults" class="search-results"></div>';
+ const home=get('home');home.querySelector('.home-paths').after(search);
+ const navSearch=document.createElement('button');navSearch.type='button';navSearch.className='secondary screen-only';navSearch.id='openStudioSearch';navSearch.textContent='搜尋教材／操作';get('subnav').before(navSearch);
+ navSearch.onclick=()=>{window.studioNavigate('home');get('studioSearch').focus();};
+ const keywords={quickstart:'存檔 UTF-8 編碼 副檔名 F12 Console 主控台 排錯',workshop:'支出 10 分鐘 跟做 金額 格式 Tab',enterprise:'PowerShell 執行 ps1 執行政策',glossary:'契約 IPO PENDING ERROR WARNING 名詞 白話',wizard:'需求 精靈 技術 設定 輸入 處理 結果'};
+ const index=[...stage.children].filter(n=>n.tagName==='SECTION').map(page=>({id:page.id,title:page.querySelector('h2')?.textContent||page.id,text:[...page.querySelectorAll('h2,h3,h4')].filter(n=>!n.closest('#developerPanel')).map(n=>n.textContent).join(' ')+' '+(keywords[page.id]||'')}));
+ const input=get('studioSearch'), results=get('studioSearchResults');
+ function searchNow(){const q=input.value.trim().toLocaleLowerCase();results.replaceChildren();if(!q){get('studioSearchStatus').textContent='';return;}const terms=q.split(/\s+/);const found=index.filter(x=>(x.id!=='enterprise'||get('toggleProMode').checked)&&terms.every(t=>x.text.toLocaleLowerCase().includes(t))).slice(0,21);get('studioSearchStatus').textContent=found.length?'找到 '+found.length+' 個章節。':'找不到章節，請試較短關鍵字，例如「存檔」。';for(const item of found){const a=document.createElement('a');a.href='#'+item.id;a.textContent=item.title;a.onclick=e=>{e.preventDefault();e.stopPropagation();window.studioNavigate(item.id);stage.focus();};results.append(a);}}
+ input.addEventListener('input',searchNow);get('toggleProMode').addEventListener('change',searchNow);
+ const completed=new Set(), learn=['model','problem','choice','architecture','process','ai','cases','vibe','glossary'];
+ const summary=document.createElement('p');summary.id='manualReadingProgress';summary.className='caption';get('learnProgressBox').append(summary);
+ function refresh(){summary.textContent='本次自行勾選讀完：'+completed.size+' / 9 章（只在本次頁面保留；重整清除，不代表測驗通過）';}
+ for(const id of learn){const page=get(id),box=document.createElement('div');box.className='reading-check screen-only';const label=document.createElement('label'),cb=document.createElement('input');cb.type='checkbox';cb.id='readComplete_'+id;label.htmlFor=cb.id;cb.addEventListener('change',()=>{if(cb.checked)completed.add(id);else completed.delete(id);refresh();});label.append(cb,document.createTextNode('我已閱讀本章，可用自己的話說明重點'));box.append(label);page.append(box);}
+ refresh();
+ const terms=document.createElement('details');terms.className='integration-map';terms.innerHTML='<summary>新手名詞小抄｜看不懂時展開</summary><dl><dt>契約</dt><dd>先約定好的輸入格式、規則與結果要求。</dd><dt>IPO</dt><dd>輸入 → 處理 → 輸出，也就是資料從哪來、怎麼做、產出什麼。</dd><dt>W01～W06</dt><dd>開發精靈第 1～6 步的編號；W06 是第 6 步：AI 協作與人工驗收。</dd><dt>PENDING／ERROR／WARNING</dt><dd>尚未驗證／需修正／需留意。尚未驗證不等於失敗，也不能當作通過。</dd></dl>';get('wizard').insertBefore(terms,get('wizard').children[1]);
 })();
 </script></body></html>
